@@ -1,17 +1,18 @@
 # KYC Investigator Agent
 
 A framework-free AI agent that investigates a legal entity for KYC/AML purposes.
-Built from scratch in Python (no LangChain, LlamaIndex, CrewAI...) as a hands-on way to learn Python and agentic AI: agent loop, tool use, human-in-the-loop, sub-agents, evals.
+Built from scratch in Python (no LangChain, LlamaIndex, CrewAI...) as a hands-on way to learn Python and AI engineering: agent loop, tool use, human-in-the-loop, sub-agents, RAG, evals, security, observability and production.
 
 All data used for development and tests is **fictional or public**. No real client data.
 
-## How it works
+## How it works (target)
 
 1. The user enters an entity name.
 2. The agent searches **GLEIF** and proposes candidates.
 3. A **human confirms** the entity (HITL).
-4. The agent investigates autonomously over several turns (web, sanctions, memory).
+4. The agent investigates autonomously over several turns (web, sanctions, policy retrieval, memory).
 5. It computes a justified risk score and writes a **Markdown report** with cited sources.
+6. A human analyst takes the **decision** (approve, reject, escalate).
 
 Key point: the call sequence is never hard-coded. **The model decides which tool to call at each turn.**
 
@@ -20,7 +21,8 @@ Key point: the call sequence is never hard-coded. **The model decides which tool
 - Python 3.11+ (developed on 3.12), `venv`
 - LLM: Google Gemini (free tier) through its OpenAI-compatible endpoint, using the official `openai` SDK
 - `requests`, `python-dotenv`, `pytest`
-- Later: FastAPI + Server-Sent Events, GitHub Actions
+- Planned: SQLite, MCP, A2A, FastAPI + Server-Sent Events, TypeScript (Vite), Docker, GitHub Actions
+- Agent loop and RAG core are hand-written; infrastructure libraries and protocol SDKs are allowed
 
 ## Quick start
 
@@ -35,18 +37,24 @@ python -m pytest
 
 ## Progress
 
-Last updated: 2026-11-16
+Last updated: 2026-11-25
 
-| # | Milestone | Status |
-|---|-----------|--------|
-| 1 | Simple API call | Done |
-| 2 | Conversation loop with history | Done |
-| 3 | First tool + agent loop | Done |
-| 4 | Events + CLI (no `print()` in the agent) | Done |
-| 5 | GLEIF + HITL in CLI | In progress |
-| 6 | Investigation tools as sub-agents + skills | Not started |
-| 7 | Web UI (FastAPI + SSE) | Not started |
-| 8 | Evals + CI/CD (GitHub Actions) | Not started |
+| # | Milestone | Done when | Status |
+|---|-----------|-----------|--------|
+| 1 | Simple API call | A model answer is displayed | Done |
+| 2 | Conversation loop with history | The model remembers the previous turn | Done |
+| 3 | First tool + agent loop | The model calls the tool and uses the result | Done |
+| 4 | Events + CLI | No `print()` in the agent | Done |
+| 5 | GLEIF + HITL in CLI | Entity chosen among candidates, bypass refused, subsidiaries listed | In progress |
+| 6 | Business framing | Each KPI has a measurement method, each control a code location and a test | Not started |
+| 7 | Observability and LLM reliability | A run can be rebuilt from its trace; a simulated LLM outage does not crash the agent | Not started |
+| 8 | Sub-agents, skills and full process | Sourced report even when a tool fails, human decision recorded | Not started |
+| 9 | RAG | Right passage retrieved above a threshold; the agent says when it has no source | Not started |
+| 10 | Evals + CI | Scored report; a pull request that degrades a score fails | Not started |
+| 11 | Security | Attack test suite runs in CI and passes | Not started |
+| 12 | Integrations | Case created in a mock workflow; an external agent can call this one | Not started |
+| 13 | Web application (FastAPI + TypeScript) | Full investigation in the browser, confirmation and decision by click | Not started |
+| 14 | Optimisation and production | Measured cost/latency gain without eval regression; protected deployment | Not started |
 
 ### Milestone 5 detail
 
@@ -55,14 +63,33 @@ Last updated: 2026-11-16
 - [x] HITL confirmation + guard-rail (no investigation tool before confirmation)
 - [x] `get_entity_details` function: record, addresses, identity, direct and ultimate parent (tested)
 - [x] Wire `get_entity_details` into the agent (confirmed LEI injected by code, never by the model)
-- [ ] Entity hierarchy: children, pagination, depth/node/call limits
-- [ ] System prompt update (new tool mentioned; still to explain `failed_lookups`)
 - [x] Refactor `agent.py` (tools return `(text, is_error)`, single emit/append point, merged LEI injection)
+- [ ] Entity hierarchy: breadth-first children traversal, node limit (work in progress)
+- [ ] System prompt update (new tool mentioned; still to explain `failed_lookups`)
 - [ ] Milestone wrap-up
+
+### Skills coverage
+
+| Skill area | Milestones |
+|------------|------------|
+| Business domain, processes, controls, user journeys | 6 |
+| Problem statements and measurable outcomes | 6 |
+| Agents and multi-agent workflows | 3, 8 |
+| RAG over structured and unstructured data | 9 |
+| Python and TypeScript applications | 1-12, 13 |
+| APIs, databases, workflow and enterprise integration | 5, 12 |
+| Tool calling, memory, orchestration, HITL, agent-to-agent | 3, 5, 8, 12 |
+| Evaluation: accuracy, groundedness, hallucination, latency, cost, task completion | 10 |
+| Security, access control, PII, prompt injection, data leakage | 11 |
+| Observability: prompts, models, tokens, decisions, failures | 7 |
+| Cost, latency and reliability optimisation | 7, 14 |
+| From prototype to production | 14 |
 
 ### Tests
 
-42 tests passing (`python -m pytest`): GLEIF client, search, details, agent guard-rail and LEI injection, tool registry.
+43 tests passing on the committed code (`python -m pytest`): GLEIF client, search, details, agent guard-rail and LEI injection, tool registry.
+
+Deferred items are tracked in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
 
 ## Changelog
 
@@ -70,7 +97,8 @@ Newest first. Every commit adds a line here.
 
 | Date | Commit | Summary |
 |------|--------|---------|
-| 2026-11-16 | this commit | Refactor `agent.py` (single result path), fix exception handling, test tool messages sent to the model |
+| 2026-11-25 | this commit | New roadmap (milestones 6-14) covering AI engineering skills, add technical debt tracker |
+| 2026-11-16 | `70d068e` | Refactor `agent.py` (single result path), fix exception handling, test tool messages sent to the model |
 | 2026-11-16 | `e8c09e5` | Wire `get_entity_details` into the agent (LEI injected from the session), add tool registry tests |
 | 2026-11-15 | `c0906e3` | Add README with progress tracking |
 | 2026-11-15 | `659a084` | Add `get_entity_details` with parent links and error handling |
