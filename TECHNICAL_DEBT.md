@@ -8,7 +8,6 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 
 | Prio | Item |
 |------|------|
-| H | Agent: a new search after a confirmation must reset `confirmed_lei` to `None` (guard-rail must refuse the next investigation tool) |
 | M | Agent: `ask_user_confirmation` before any search ("Search for candidates first.") |
 | M | Agent: confirmation refused (`ask` returns `None` / LEI not in candidates) then `confirmed_lei is None` |
 | M | Agent: several `tool_calls` in one message, one `tool` message per call with the right id |
@@ -36,7 +35,9 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 |------|------|
 | M | `TREE_MAX_DEPTH` limit and `truncated` when unexplored children remain |
 | M | `GleifError` during traversal (network down, 429 retries or call budget exhausted) raises and loses the record, parents and children already collected: return a partial, flagged result |
-| L | `EntityDetails.ancestors` and `api_calls` are never filled; `children` also holds indirect subsidiaries (naming) |
+| L | `EntityDetails.children` also holds indirect subsidiaries (naming) |
+| L | `config.py` reads the `base_url` environment variable, the briefing says `LLM_BASE_URL` |
+| M | Prompt rules on hierarchy flags are only checked by hand: add eval cases (milestone 10) |
 | M | Pagination through `links.next` (needed once the node limit exceeds the page size) |
 | M | Guard against cycles and duplicate nodes |
 | L | Test fixture `setup` does not record request params (`page[size]` is not asserted) |
@@ -45,7 +46,6 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 
 | Prio | Item |
 |------|------|
-| H | System prompt must explain `failed_lookups`, `truncated` and `structure_complete` (a failed lookup is not "no parent" or "no subsidiary") |
 | M | Model sometimes misreads the confirmation result (Gemini flash-lite): richer tool result, explicit prompt rule, maybe `gemini-flash-latest` |
 | M | Stay on the Gemini free tier for now; re-evaluate provider and budget at milestones 9 and 10 (quotas) |
 | M | `max_turns`: per sub-agent plus a global call budget (milestone 8) |

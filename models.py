@@ -76,6 +76,4 @@ class EntityDetails:
     legal_address: Address | None
     headquarters_address: Address | None
     identity: LegalIdentity | None
-    ancestors: list[EntityNode] = field(default_factory=list)
     structure_complete: bool = False
-    api_calls: int = 0

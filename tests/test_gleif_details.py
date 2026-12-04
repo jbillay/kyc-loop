@@ -242,3 +242,13 @@ def test_details_children_partial_failure(setup):
     assert len(details.children.nodes) == 3
     assert details.children.nodes[2].direct_parent_lei == "529900JQK3VMLZDDEO30"
     assert setup.sent == 7
+
+def test_structure_incomplete_when_parent_lookup_fails(setup):
+    empty = {"data": [], "meta": {"pagination": {"total": 0}}}
+    details = fetch_no_parents(setup, extra=[
+        fake_response(500),         # direct parent: fails
+        fake_response(500),         # ultimate parent: fails
+        fake_response(200, empty),  # children: ok, none
+    ])
+    assert details.direct_parent.failed_lookups == True
+    assert details.structure_complete == False

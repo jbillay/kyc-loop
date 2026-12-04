@@ -45,7 +45,7 @@ Last updated: 2026-12-04
 | 2 | Conversation loop with history | The model remembers the previous turn | Done |
 | 3 | First tool + agent loop | The model calls the tool and uses the result | Done |
 | 4 | Events + CLI | No `print()` in the agent | Done |
-| 5 | GLEIF + HITL in CLI | Entity chosen among candidates, bypass refused, subsidiaries listed | In progress |
+| 5 | GLEIF + HITL in CLI | Entity chosen among candidates, bypass refused, subsidiaries listed | Done |
 | 6 | Business framing | Each KPI has a measurement method, each control a code location and a test | Not started |
 | 7 | Observability and LLM reliability | A run can be rebuilt from its trace; a simulated LLM outage does not crash the agent | Not started |
 | 8 | Sub-agents, skills and full process | Sourced report even when a tool fails, human decision recorded | Not started |
@@ -65,10 +65,11 @@ Last updated: 2026-12-04
 - [x] Wire `get_entity_details` into the agent (confirmed LEI injected by code, never by the model)
 - [x] Refactor `agent.py` (tools return `(text, is_error)`, single emit/append point, merged LEI injection)
 - [x] Entity hierarchy: breadth-first children traversal, node limit, truncation and partial failures flagged (tested)
-- [ ] System prompt update (new tool mentioned; still to explain `failed_lookups`, `truncated`, `structure_complete`)
-- [ ] Test: a new search resets the confirmed entity
-- [ ] Live run in the CLI, including a bypass attempt
-- [ ] Milestone wrap-up
+- [x] System prompt: subsidiaries, `failed_lookups`, `truncated`, `structure_complete`
+- [x] Test: a new search resets the confirmed entity
+- [x] `structure_complete` is false when a parent lookup fails (tested)
+- [x] Live run in the CLI: bypass attempt, truncated group, change of entity
+- [x] Milestone wrap-up
 
 ### Skills coverage
 
@@ -89,7 +90,7 @@ Last updated: 2026-12-04
 
 ### Tests
 
-47 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry.
+49 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry.
 
 Deferred items are tracked in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
 
@@ -99,7 +100,8 @@ Newest first. Every commit adds a line here.
 
 | Date | Commit | Summary |
 |------|--------|---------|
-| 2026-12-04 | this commit | Add entity hierarchy to `get_entity_details`: breadth-first traversal, node limit, truncation and partial failure flags |
+| 2026-12-04 | this commit | Close milestone 5: system prompt for hierarchy results, `structure_complete` covers parent lookups, guard-rail test on new search |
+| 2026-12-04 | `6623820` | Add entity hierarchy to `get_entity_details`: breadth-first traversal, node limit, truncation and partial failure flags |
 | 2026-11-25 | `3ba871e` | New roadmap (milestones 6-14) covering AI engineering skills, add technical debt tracker |
 | 2026-11-16 | `70d068e` | Refactor `agent.py` (single result path), fix exception handling, test tool messages sent to the model |
 | 2026-11-16 | `e8c09e5` | Wire `get_entity_details` into the agent (LEI injected from the session), add tool registry tests |

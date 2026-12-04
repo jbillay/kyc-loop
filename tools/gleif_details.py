@@ -118,7 +118,7 @@ def _to_entity_details(client, record: dict) -> EntityDetails:
     direct_parent_link = _fetch_parent_link(client, direct_parent.get("links", {}))
     ultimate_parent_link = _fetch_parent_link(client, ultimate_parent.get("links", {}))
     childrenLinks = _fetch_children(client, lei)
-    if not childrenLinks.failed_lookups and not childrenLinks.truncated:
+    if not (childrenLinks.failed_lookups or childrenLinks.truncated or direct_parent_link.failed_lookups or ultimate_parent_link.failed_lookups):
         structure_complete = True
     return EntityDetails(
         lei=lei,

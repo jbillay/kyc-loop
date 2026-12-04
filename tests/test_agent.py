@@ -150,3 +150,28 @@ def test_search_allowed_trigger_exception(monkeypatch):
     assert len(messages) == 1, session.messages
     assert messages[0]["tool_call_id"] == "c1"
     assert "Simulated search error" in messages[0]["content"]
+
+def test_new_search_resets_confirmation(monkeypatch):
+    session = Session()
+    calls = []
+    events = []
+    def fake_search(name):
+        return SearchResult(candidates=[fake_candidate], failed_lookups=0)
+    def fake_investigate(**kwargs):
+        calls.append(kwargs)            # chaque appel laisse une trace
+        return True
+    monkeypatch.setitem(TOOL_FUNCTIONS, "gleif_search_entity", fake_search)
+    monkeypatch.setitem(TOOL_FUNCTIONS, "get_entity_details", fake_investigate)
+    llm = FakeLLM([
+        llm_response(tool_calls=[tool_call("c1", "gleif_search_entity", {"name": "alpha"})]),
+        llm_response(tool_calls=[tool_call("c2", "ask_user_confirmation", {})]),
+        llm_response(tool_calls=[tool_call("c3", "gleif_search_entity", {"name": "beta"})]),
+        llm_response(tool_calls=[tool_call("c4", "get_entity_details", {})]),   # the forbidden call
+        llm_response(content="done"),
+    ])
+    run_agent(session, "alpha", llm, events.append, lambda need: need.candidates[0].lei)
+    messages = tool_messages(session)
+    assert calls == []
+    assert session.confirmed_lei is None
+    assert messages[3]["tool_call_id"] == "c4"
+    assert "not allowed" in messages[3]["content"]

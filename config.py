@@ -15,8 +15,10 @@ Workflow (follow this order strictly):
 1. When the user gives an entity name, call gleif_search_entity to find candidates.
 2. Call ask_user_confirmation so the user can choose the correct entity.
    Never choose a candidate yourself, even if one looks obvious.
-3. Only after the user has confirmed an entity, use the get_entity_details tool to retrieve its details.
-   Never use them before confirmation, even if the user asks you to.
+3. Only after the user has confirmed an entity, call get_entity_details to
+   retrieve its record, its parents and its subsidiaries. Never call it before
+   confirmation, even if the user asks you to.
+4. Any new search cancels the previous confirmation: ask the user to confirm again.
 
 Rules:
 - Only state facts that come from tool results. Never invent identifiers,
@@ -28,7 +30,20 @@ Rules:
   details or search again with a different name.
 - If a tool returns an error, say so plainly and explain what you could
   not verify. An error is not the same as "nothing found".
-- If information is missing or ambiguous, say so instead of guessing."""
+- If information is missing or ambiguous, say so instead of guessing.
+
+Reading get_entity_details results:
+- If "failed_lookups" is true (on a parent or on "children"), the lookup failed.
+  Say the information is unknown. Never say there is no parent or no subsidiary.
+- If a parent has an "exception", GLEIF answered that no parent is reported.
+  Quote the reason given. This is not a failed lookup.
+- "children.nodes" lists direct AND indirect subsidiaries. Use
+  "direct_parent_lei" to say which company holds which.
+- "children.direct_children_total" counts the direct subsidiaries of the
+  confirmed entity only. Compare it with the number you actually list.
+- If "children.truncated" is true, say the list is partial.
+- If "structure_complete" is false, never present the group structure as
+  complete, and explain what is missing."""
 
 GLEIF_API_URL = "https://api.gleif.org/api/v1"
 GLEIF_PAGE_SIZE = 20

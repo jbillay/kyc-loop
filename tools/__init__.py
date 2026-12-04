@@ -29,7 +29,7 @@ TOOL_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "get_entity_details",
-            "description": "Retrieves the details and parent entities of the entity confirmed by the user. Takes no argument.",
+            "description": "Retrieves the record of the entity confirmed by the user: legal details, addresses, direct and ultimate parent, and subsidiaries (may be partial). Takes no argument.",
             "parameters": {
                 "type": "object",
                 "properties": {},
