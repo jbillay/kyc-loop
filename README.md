@@ -46,10 +46,10 @@ Last updated: 2026-12-04
 | 3 | First tool + agent loop | The model calls the tool and uses the result | Done |
 | 4 | Events + CLI | No `print()` in the agent | Done |
 | 5 | GLEIF + HITL in CLI | Entity chosen among candidates, bypass refused, subsidiaries listed | Done |
-| 6 | Business framing | Each KPI has a measurement method, each control a code location and a test | Not started |
+| 6 | Business framing ([document](docs/business_framing.md)) | Each KPI has a measurement method, each control a code location and a test | Done |
 | 7 | Observability and LLM reliability | A run can be rebuilt from its trace; a simulated LLM outage does not crash the agent | Not started |
 | 8 | Sub-agents, skills and full process | Sourced report even when a tool fails, human decision recorded | Not started |
-| 9 | RAG | Right passage retrieved above a threshold; the agent says when it has no source | Not started |
+| 9 | Document reading + RAG | Data extracted from a fictional document is accurate and cited; right passage retrieved above a threshold | Not started |
 | 10 | Evals + CI | Scored report; a pull request that degrades a score fails | Not started |
 | 11 | Security | Attack test suite runs in CI and passes | Not started |
 | 12 | Integrations | Case created in a mock workflow; an external agent can call this one | Not started |
@@ -100,7 +100,8 @@ Newest first. Every commit adds a line here.
 
 | Date | Commit | Summary |
 |------|--------|---------|
-| 2026-12-04 | this commit | Close milestone 5: system prompt for hierarchy results, `structure_complete` covers parent lookups, guard-rail test on new search |
+| 2026-12-04 | this commit | Close milestone 6: business framing document, add document reading to milestone 9 |
+| 2026-12-04 | `78702bc` | Close milestone 5: system prompt for hierarchy results, `structure_complete` covers parent lookups, guard-rail test on new search |
 | 2026-12-04 | `6623820` | Add entity hierarchy to `get_entity_details`: breadth-first traversal, node limit, truncation and partial failure flags |
 | 2026-11-25 | `3ba871e` | New roadmap (milestones 6-14) covering AI engineering skills, add technical debt tracker |
 | 2026-11-16 | `70d068e` | Refactor `agent.py` (single result path), fix exception handling, test tool messages sent to the model |

@@ -42,6 +42,13 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 | M | Guard against cycles and duplicate nodes |
 | L | Test fixture `setup` does not record request params (`page[size]` is not asserted) |
 
+## Business framing (2026-12-04)
+
+| Prio | Item |
+|------|------|
+| H | Before screening (milestone 8): raise `TREE_MAX_NODES` (5) and `GLEIF_MAX_CALLS` (30), a typical group has about 10 subsidiaries |
+| M | Define the risk assessment model: criteria, weighting, thresholds (before `risk_score`, milestone 8) |
+
 ## Prompt and LLM
 
 | Prio | Item |
