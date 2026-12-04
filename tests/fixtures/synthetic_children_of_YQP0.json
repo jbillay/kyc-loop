@@ -1,0 +1,147 @@
+{
+    "meta": {
+        "goldenCopy": {
+            "publishDate": "2026-11-16T00:00:00Z"
+        },
+        "pagination": {
+            "currentPage": 1,
+            "perPage": 2,
+            "from": 1,
+            "to": 1,
+            "total": 1,
+            "lastPage": 1
+        }
+    },
+    "links": {
+        "first": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/W38RGI023J3WT1HWRP32\/direct-children?page%5Bnumber%5D=1&page%5Bsize%5D=2",
+        "next": null,
+        "last": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/W38RGI023J3WT1HWRP32\/direct-children?page%5Bnumber%5D=1&page%5Bsize%5D=2"
+    },
+    "data": [
+        {
+            "type": "lei-records",
+            "id": "5493002XYRESLQUQU344",
+            "attributes": {
+                "lei": "5493002XYRESLQUQU344",
+                "entity": {
+                    "legalName": {
+                        "name": "De Novo Software, LLC",
+                        "language": "en"
+                    },
+                    "otherNames": [],
+                    "transliteratedOtherNames": [],
+                    "legalAddress": {
+                        "language": "en",
+                        "addressLines": [
+                            "207 N, Sierra Madre Blvd, Suite 1"
+                        ],
+                        "addressNumber": null,
+                        "addressNumberWithinBuilding": null,
+                        "mailRouting": null,
+                        "city": "Pasadena",
+                        "region": "US-CA",
+                        "country": "US",
+                        "postalCode": "91107"
+                    },
+                    "headquartersAddress": {
+                        "language": "en",
+                        "addressLines": [
+                            "207 N, Sierra Madre Blvd, Suite 1"
+                        ],
+                        "addressNumber": null,
+                        "addressNumberWithinBuilding": null,
+                        "mailRouting": null,
+                        "city": "Pasadena",
+                        "region": "US-CA",
+                        "country": "US",
+                        "postalCode": "91107"
+                    },
+                    "registeredAt": {
+                        "id": "RA000598",
+                        "other": null
+                    },
+                    "registeredAs": "202119610001",
+                    "jurisdiction": "US-CA",
+                    "category": "GENERAL",
+                    "legalForm": {
+                        "id": "EI4J",
+                        "other": null
+                    },
+                    "associatedEntity": {
+                        "lei": null,
+                        "name": null
+                    },
+                    "status": "ACTIVE",
+                    "expiration": {
+                        "date": null,
+                        "reason": null
+                    },
+                    "successorEntity": {
+                        "lei": null,
+                        "name": null
+                    },
+                    "successorEntities": [],
+                    "creationDate": "2017-08-16T22:00:00Z",
+                    "subCategory": null,
+                    "otherAddresses": [],
+                    "eventGroups": []
+                },
+                "registration": {
+                    "initialRegistrationDate": "2026-08-17T11:45:02Z",
+                    "lastUpdateDate": "2026-08-17T11:45:02Z",
+                    "status": "ISSUED",
+                    "nextRenewalDate": "2027-08-17T11:45:02Z",
+                    "managingLou": "5299000J2N45DDNE4Y28",
+                    "corroborationLevel": "FULLY_CORROBORATED",
+                    "validatedAt": {
+                        "id": "RA000598",
+                        "other": null
+                    },
+                    "validatedAs": "202119610001",
+                    "otherValidationAuthorities": []
+                },
+                "bic": null,
+                "mic": null,
+                "ocid": "us_ca\/202119610001",
+                "qcc": null,
+                "gem": null,
+                "spglobal": [
+                    "683514341"
+                ],
+                "conformityFlag": "CONFORMING"
+            },
+            "relationships": {
+                "managing-lou": {
+                    "links": {
+                        "related": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/5493002XYRESLQUQU344\/managing-lou"
+                    }
+                },
+                "lei-issuer": {
+                    "links": {
+                        "related": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/5493002XYRESLQUQU344\/lei-issuer"
+                    }
+                },
+                "field-modifications": {
+                    "links": {
+                        "related": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/5493002XYRESLQUQU344\/field-modifications"
+                    }
+                },
+                "direct-parent": {
+                    "links": {
+                        "relationship-record": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/5493002XYRESLQUQU344\/direct-parent-relationship",
+                        "lei-record": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/5493002XYRESLQUQU344\/direct-parent"
+                    }
+                },
+                "ultimate-parent": {
+                    "links": {
+                        "relationship-record": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/5493002XYRESLQUQU344\/ultimate-parent-relationship",
+                        "lei-record": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/5493002XYRESLQUQU344\/ultimate-parent"
+                    }
+                }
+            },
+            "links": {
+                "self": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/5493002XYRESLQUQU344"
+            }
+        }
+    ]
+}

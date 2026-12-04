@@ -58,19 +58,24 @@ class ParentLink:
     failed_lookups: bool = False
 
 @dataclass
+class ChildrenLinks:
+    nodes: list[EntityNode] = field(default_factory=list)
+    direct_children_total: int = 0
+    truncated: bool = False
+    failed_lookups: bool = False
+
+@dataclass
 class EntityDetails:
     lei: str
     legal_name: str
     direct_parent: ParentLink
     ultimate_parent: ParentLink
+    children: ChildrenLinks
     status: str | None
     lei_status: str | None
     legal_address: Address | None
     headquarters_address: Address | None
     identity: LegalIdentity | None
     ancestors: list[EntityNode] = field(default_factory=list)
-    descendants: list[EntityNode] = field(default_factory=list)
-    descendants_total: int = 0
-    truncated: bool = False
     structure_complete: bool = False
     api_calls: int = 0

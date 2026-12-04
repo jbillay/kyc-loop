@@ -1,0 +1,272 @@
+{
+    "meta": {
+        "goldenCopy": {
+            "publishDate": "2026-11-16T00:00:00Z"
+        },
+        "pagination": {
+            "currentPage": 1,
+            "perPage": 2,
+            "from": 1,
+            "to": 2,
+            "total": 462,
+            "lastPage": 231
+        }
+    },
+    "links": {
+        "first": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/W38RGI023J3WT1HWRP32\/direct-children?page%5Bnumber%5D=1&page%5Bsize%5D=2",
+        "next": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/W38RGI023J3WT1HWRP32\/direct-children?page%5Bnumber%5D=2&page%5Bsize%5D=2",
+        "last": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/W38RGI023J3WT1HWRP32\/direct-children?page%5Bnumber%5D=231&page%5Bsize%5D=2"
+    },
+    "data": [
+        {
+            "type": "lei-records",
+            "id": "529900YQP0HHGTCX1K98",
+            "attributes": {
+                "lei": "529900YQP0HHGTCX1K98",
+                "entity": {
+                    "legalName": {
+                        "name": "De Novo Software, LLC",
+                        "language": "en"
+                    },
+                    "otherNames": [],
+                    "transliteratedOtherNames": [],
+                    "legalAddress": {
+                        "language": "en",
+                        "addressLines": [
+                            "207 N, Sierra Madre Blvd, Suite 1"
+                        ],
+                        "addressNumber": null,
+                        "addressNumberWithinBuilding": null,
+                        "mailRouting": null,
+                        "city": "Pasadena",
+                        "region": "US-CA",
+                        "country": "US",
+                        "postalCode": "91107"
+                    },
+                    "headquartersAddress": {
+                        "language": "en",
+                        "addressLines": [
+                            "207 N, Sierra Madre Blvd, Suite 1"
+                        ],
+                        "addressNumber": null,
+                        "addressNumberWithinBuilding": null,
+                        "mailRouting": null,
+                        "city": "Pasadena",
+                        "region": "US-CA",
+                        "country": "US",
+                        "postalCode": "91107"
+                    },
+                    "registeredAt": {
+                        "id": "RA000598",
+                        "other": null
+                    },
+                    "registeredAs": "202119610001",
+                    "jurisdiction": "US-CA",
+                    "category": "GENERAL",
+                    "legalForm": {
+                        "id": "EI4J",
+                        "other": null
+                    },
+                    "associatedEntity": {
+                        "lei": null,
+                        "name": null
+                    },
+                    "status": "ACTIVE",
+                    "expiration": {
+                        "date": null,
+                        "reason": null
+                    },
+                    "successorEntity": {
+                        "lei": null,
+                        "name": null
+                    },
+                    "successorEntities": [],
+                    "creationDate": "2017-08-16T22:00:00Z",
+                    "subCategory": null,
+                    "otherAddresses": [],
+                    "eventGroups": []
+                },
+                "registration": {
+                    "initialRegistrationDate": "2026-08-17T11:45:02Z",
+                    "lastUpdateDate": "2026-08-17T11:45:02Z",
+                    "status": "ISSUED",
+                    "nextRenewalDate": "2027-08-17T11:45:02Z",
+                    "managingLou": "5299000J2N45DDNE4Y28",
+                    "corroborationLevel": "FULLY_CORROBORATED",
+                    "validatedAt": {
+                        "id": "RA000598",
+                        "other": null
+                    },
+                    "validatedAs": "202119610001",
+                    "otherValidationAuthorities": []
+                },
+                "bic": null,
+                "mic": null,
+                "ocid": "us_ca\/202119610001",
+                "qcc": null,
+                "gem": null,
+                "spglobal": [
+                    "683514341"
+                ],
+                "conformityFlag": "CONFORMING"
+            },
+            "relationships": {
+                "managing-lou": {
+                    "links": {
+                        "related": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900YQP0HHGTCX1K98\/managing-lou"
+                    }
+                },
+                "lei-issuer": {
+                    "links": {
+                        "related": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900YQP0HHGTCX1K98\/lei-issuer"
+                    }
+                },
+                "field-modifications": {
+                    "links": {
+                        "related": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900YQP0HHGTCX1K98\/field-modifications"
+                    }
+                },
+                "direct-parent": {
+                    "links": {
+                        "relationship-record": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900YQP0HHGTCX1K98\/direct-parent-relationship",
+                        "lei-record": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900YQP0HHGTCX1K98\/direct-parent"
+                    }
+                },
+                "ultimate-parent": {
+                    "links": {
+                        "relationship-record": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900YQP0HHGTCX1K98\/ultimate-parent-relationship",
+                        "lei-record": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900YQP0HHGTCX1K98\/ultimate-parent"
+                    }
+                }
+            },
+            "links": {
+                "self": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900YQP0HHGTCX1K98"
+            }
+        },
+        {
+            "type": "lei-records",
+            "id": "529900JQK3VMLZDDEO30",
+            "attributes": {
+                "lei": "529900JQK3VMLZDDEO30",
+                "entity": {
+                    "legalName": {
+                        "name": "INSIGHTFUL SCIENCE INTERMEDIATE I, LLC",
+                        "language": "en"
+                    },
+                    "otherNames": [],
+                    "transliteratedOtherNames": [],
+                    "legalAddress": {
+                        "language": "en",
+                        "addressLines": [
+                            "c\/o THE CORPORATION TRUST COMPANY, CORPORATION TRUST CENTER 1209 ORANGE ST"
+                        ],
+                        "addressNumber": null,
+                        "addressNumberWithinBuilding": null,
+                        "mailRouting": null,
+                        "city": "WILMINGTON",
+                        "region": "US-DE",
+                        "country": "US",
+                        "postalCode": "19801"
+                    },
+                    "headquartersAddress": {
+                        "language": "en",
+                        "addressLines": [
+                            "225 Franklin Street FL 26"
+                        ],
+                        "addressNumber": null,
+                        "addressNumberWithinBuilding": null,
+                        "mailRouting": null,
+                        "city": "Boston",
+                        "region": "US-MA",
+                        "country": "US",
+                        "postalCode": "02110-2853"
+                    },
+                    "registeredAt": {
+                        "id": "RA000602",
+                        "other": null
+                    },
+                    "registeredAs": "5844681",
+                    "jurisdiction": "US-DE",
+                    "category": "GENERAL",
+                    "legalForm": {
+                        "id": "HZEH",
+                        "other": null
+                    },
+                    "associatedEntity": {
+                        "lei": null,
+                        "name": null
+                    },
+                    "status": "ACTIVE",
+                    "expiration": {
+                        "date": null,
+                        "reason": null
+                    },
+                    "successorEntity": {
+                        "lei": null,
+                        "name": null
+                    },
+                    "successorEntities": [],
+                    "creationDate": "2021-04-14T22:00:00Z",
+                    "subCategory": null,
+                    "otherAddresses": [],
+                    "eventGroups": []
+                },
+                "registration": {
+                    "initialRegistrationDate": "2026-04-30T12:02:52Z",
+                    "lastUpdateDate": "2026-04-30T12:02:52Z",
+                    "status": "ISSUED",
+                    "nextRenewalDate": "2027-04-30T12:02:52Z",
+                    "managingLou": "5299000J2N45DDNE4Y28",
+                    "corroborationLevel": "FULLY_CORROBORATED",
+                    "validatedAt": {
+                        "id": "RA000602",
+                        "other": null
+                    },
+                    "validatedAs": "5844681",
+                    "otherValidationAuthorities": []
+                },
+                "bic": null,
+                "mic": null,
+                "ocid": "us_de\/5844681",
+                "qcc": null,
+                "gem": null,
+                "spglobal": [
+                    "1868552593"
+                ],
+                "conformityFlag": "CONFORMING"
+            },
+            "relationships": {
+                "managing-lou": {
+                    "links": {
+                        "related": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900JQK3VMLZDDEO30\/managing-lou"
+                    }
+                },
+                "lei-issuer": {
+                    "links": {
+                        "related": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900JQK3VMLZDDEO30\/lei-issuer"
+                    }
+                },
+                "field-modifications": {
+                    "links": {
+                        "related": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900JQK3VMLZDDEO30\/field-modifications"
+                    }
+                },
+                "direct-parent": {
+                    "links": {
+                        "relationship-record": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900JQK3VMLZDDEO30\/direct-parent-relationship",
+                        "lei-record": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900JQK3VMLZDDEO30\/direct-parent"
+                    }
+                },
+                "ultimate-parent": {
+                    "links": {
+                        "relationship-record": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900JQK3VMLZDDEO30\/ultimate-parent-relationship",
+                        "lei-record": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900JQK3VMLZDDEO30\/ultimate-parent"
+                    }
+                }
+            },
+            "links": {
+                "self": "https:\/\/api.gleif.org\/api\/v1\/lei-records\/529900JQK3VMLZDDEO30"
+            }
+        }
+    ]
+}

@@ -37,7 +37,7 @@ python -m pytest
 
 ## Progress
 
-Last updated: 2026-11-25
+Last updated: 2026-12-04
 
 | # | Milestone | Done when | Status |
 |---|-----------|-----------|--------|
@@ -64,8 +64,10 @@ Last updated: 2026-11-25
 - [x] `get_entity_details` function: record, addresses, identity, direct and ultimate parent (tested)
 - [x] Wire `get_entity_details` into the agent (confirmed LEI injected by code, never by the model)
 - [x] Refactor `agent.py` (tools return `(text, is_error)`, single emit/append point, merged LEI injection)
-- [ ] Entity hierarchy: breadth-first children traversal, node limit (work in progress)
-- [ ] System prompt update (new tool mentioned; still to explain `failed_lookups`)
+- [x] Entity hierarchy: breadth-first children traversal, node limit, truncation and partial failures flagged (tested)
+- [ ] System prompt update (new tool mentioned; still to explain `failed_lookups`, `truncated`, `structure_complete`)
+- [ ] Test: a new search resets the confirmed entity
+- [ ] Live run in the CLI, including a bypass attempt
 - [ ] Milestone wrap-up
 
 ### Skills coverage
@@ -87,7 +89,7 @@ Last updated: 2026-11-25
 
 ### Tests
 
-43 tests passing on the committed code (`python -m pytest`): GLEIF client, search, details, agent guard-rail and LEI injection, tool registry.
+47 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry.
 
 Deferred items are tracked in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
 
@@ -97,7 +99,8 @@ Newest first. Every commit adds a line here.
 
 | Date | Commit | Summary |
 |------|--------|---------|
-| 2026-11-25 | this commit | New roadmap (milestones 6-14) covering AI engineering skills, add technical debt tracker |
+| 2026-12-04 | this commit | Add entity hierarchy to `get_entity_details`: breadth-first traversal, node limit, truncation and partial failure flags |
+| 2026-11-25 | `3ba871e` | New roadmap (milestones 6-14) covering AI engineering skills, add technical debt tracker |
 | 2026-11-16 | `70d068e` | Refactor `agent.py` (single result path), fix exception handling, test tool messages sent to the model |
 | 2026-11-16 | `e8c09e5` | Wire `get_entity_details` into the agent (LEI injected from the session), add tool registry tests |
 | 2026-11-15 | `c0906e3` | Add README with progress tracking |

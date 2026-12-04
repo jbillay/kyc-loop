@@ -34,9 +34,9 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 
 | Prio | Item |
 |------|------|
-| H | A failed children lookup in the middle of the tree must be traced, never shown as "no children" |
 | M | `TREE_MAX_DEPTH` limit and `truncated` when unexplored children remain |
-| M | GLEIF call budget exhausted during traversal: return a partial, `truncated` result instead of raising |
+| M | `GleifError` during traversal (network down, 429 retries or call budget exhausted) raises and loses the record, parents and children already collected: return a partial, flagged result |
+| L | `EntityDetails.ancestors` and `api_calls` are never filled; `children` also holds indirect subsidiaries (naming) |
 | M | Pagination through `links.next` (needed once the node limit exceeds the page size) |
 | M | Guard against cycles and duplicate nodes |
 | L | Test fixture `setup` does not record request params (`page[size]` is not asserted) |
@@ -45,7 +45,7 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 
 | Prio | Item |
 |------|------|
-| H | System prompt must explain `failed_lookups` (a failed lookup is not "no parent") |
+| H | System prompt must explain `failed_lookups`, `truncated` and `structure_complete` (a failed lookup is not "no parent" or "no subsidiary") |
 | M | Model sometimes misreads the confirmation result (Gemini flash-lite): richer tool result, explicit prompt rule, maybe `gemini-flash-latest` |
 | M | Stay on the Gemini free tier for now; re-evaluate provider and budget at milestones 9 and 10 (quotas) |
 | M | `max_turns`: per sub-agent plus a global call budget (milestone 8) |
