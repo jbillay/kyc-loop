@@ -36,11 +36,15 @@ class FakeLLM:
         self.responses = responses
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
     def _create(self, **kwargs):
-        return self.responses.pop(0)
+        item = self.responses.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
 
-def llm_response(content=None, tool_calls=None):
+def llm_response(content=None, tool_calls=None, prompt_tokens=0, completion_tokens=0):
+    usage = SimpleNamespace(prompt_tokens=prompt_tokens, completion_tokens=completion_tokens)
     message = SimpleNamespace(content=content, tool_calls=tool_calls)
-    return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+    return SimpleNamespace(choices=[SimpleNamespace(message=message)], usage=usage)
 
 def tool_call(call_id, name, arguments: dict):
     function = SimpleNamespace(name=name, arguments=json.dumps(arguments))

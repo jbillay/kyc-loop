@@ -7,7 +7,7 @@ from events import Event, NeedConfirmation, Report, ToolCall, ToolResult, Error
 
 client = OpenAI(api_key=config.key, base_url=config.base_url)
 
-session = Session()
+session = Session(trace_path=config.TRACE_PATH)
 session.messages.append({"role": "system", "content": config.SYSTEM_PROMPT})
 
 class AgentMonitoring:

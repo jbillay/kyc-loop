@@ -1,7 +1,8 @@
+import json
 from models import CandidateEntity, SearchResult
 from session import Session
 from agent import run_agent
-from events import Report, ToolResult
+from events import Report, ToolResult, Error
 from tools import TOOL_FUNCTIONS
 from tests.helpers import FakeLLM, llm_response, tool_call, tool_messages
 from tools.gleif_client import GleifError
@@ -175,3 +176,43 @@ def test_new_search_resets_confirmation(monkeypatch):
     assert session.confirmed_lei is None
     assert messages[3]["tool_call_id"] == "c4"
     assert "not allowed" in messages[3]["content"]
+
+def test_llm_failure_emits_error():
+    session = Session()
+    events = []
+    llm = FakeLLM([
+        Exception("Simulated LLM failure"),
+    ])
+    run_agent(session, "alpha", llm, events.append, lambda need: None)
+    assert len(events) == 1
+    assert isinstance(events[0], Error)
+    assert "Simulated LLM failure" in events[0].message
+    assert session.messages == [{"role": "user", "content": "alpha"}]
+
+def test_llm_call_is_traced(tmp_path):
+    path = tmp_path / "trace.jsonl"
+    session = Session(trace_path=path)
+    events = []
+    llm = FakeLLM([
+        llm_response(content="done"),
+    ])
+    run_agent(session, "alpha", llm, events.append, lambda need: None)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 2
+    first = json.loads(lines[0])
+    assert first["turn"] == 1
+    assert first["type"] == "llm_call"
+    assert first["run_id"] == session.run_id
+    assert first["decision"] == "answer"
+
+def test_events_are_traced(tmp_path):
+    path = tmp_path / "trace.jsonl"
+    session = Session(trace_path=path)
+    events = []
+    llm = FakeLLM([
+        llm_response(content="done"),
+    ])
+    run_agent(session, "alpha", llm, events.append, lambda need: None)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    types = [json.loads(line)["type"] for line in lines]
+    assert types == ["llm_call", "Report"]

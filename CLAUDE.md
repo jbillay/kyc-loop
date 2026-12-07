@@ -114,6 +114,7 @@ kyc-agent/
 ├── integrations/        # workflow simulé, serveur MCP, A2A (jalon 12)
 ├── server.py            # FastAPI (jalon 13)
 ├── web/                 # front TypeScript (jalon 13)
+│   └── admin/           # tableau de bord de pilotage : traces, latence, coûts (jalon 13)
 ├── Dockerfile           # jalon 14
 ├── docs/                # cadrage métier, modèle de menaces
 ├── tools/
@@ -171,7 +172,7 @@ Chaque jalon = un objectif d'apprentissage + un critère de réussite. Ne passe 
 10. **Evals et CI/CD (GitHub Actions).** Construire une suite d'evals qui mesure la qualité de l'agent, exécutable en local et dans GitHub Actions. Apprendre : différence entre test unitaire et eval ; jeu de cas fictifs (`evals/cases/*.json`) couvrant le cas nominal, l'ambiguïté, « aucun candidat », le contournement du garde-fou, un outil en panne ; **graders déterministes** (garde-fou respecté, séquence d'outils plausible, sources citées dans le rapport, score de risque dans la fourchette attendue, aucun identifiant inventé), puis éventuellement un LLM-as-judge pour la qualité rédactionnelle ; mode **rejeu** (faux LLM ou réponses enregistrées : gratuit et stable) contre mode **live** (vrai modèle : non déterministe, soumis aux quotas) ; métriques et seuils de réussite ; rapport de résultats. Workflow `.github/workflows/` : `pytest` et evals en rejeu à chaque pull request ; evals live planifiées ou lancées à la main, avec `GOOGLE_API_KEY` en secret GitHub (jamais dans les logs) ; cache pip, timeout, publication du rapport en artefact. Métriques à couvrir : exactitude (jeu de référence), ancrage (la source soutient-elle l'affirmation ?), hallucination, complétion de tâche, latence et coût (tirés des traces du jalon 7), qualité de la recherche RAG. *Critère : `python -m evals.run` produit un rapport et un code de sortie non nul sous le seuil ; une pull request qui casse le garde-fou ou dégrade un score fait échouer le workflow.*
 11. **Sécurité** (`security/`, `docs/`). Modèle de menaces, prompt injection via le web et les documents (contenu non fiable), PII (masquage dans les traces), rôles et contrôle d'accès, fuite de données. Apprendre : les défenses dans le code plutôt que dans le prompt. *Critère : une suite de cas d'attaque tourne en CI avec les evals et passe.*
 12. **Intégrations** (`storage.py`, `integrations/`). SQLite pour les dossiers et l'audit, outil de workflow simulé (type CLM), serveur MCP, un échange agent-to-agent (A2A). Apprendre : SQL de base, webhooks, protocoles. *Critère : un dossier est créé dans le workflow simulé ; un agent externe peut appeler le tien.*
-13. **Application web** (FastAPI + SSE + TypeScript). Apprendre : `async/await`, `asyncio.Event`, SSE, bases de TypeScript. *Critère : enquête complète depuis le navigateur, confirmation et décision par clic, flux d'actions visible.*
+13. **Application web** (FastAPI + SSE + TypeScript). Deux parties : l'écran d'enquête, et un **tableau de bord de pilotage** dans un menu séparé (`/admin`) : liste des enquêtes, détail d'une enquête depuis sa trace (chronologie des appels LLM, outils, erreurs), latence et suivi du KPI K1, tokens et coût **estimé** (tokens × grille de prix dans `config.py`, le palier gratuit coûtant 0), scores d'evals dans le temps. Données lues dans les traces JSONL (jalon 7) et les rapports d'evals (jalon 10) via `GET /traces`. Accès restreint et PII masquées (jalons 11 et 14). Apprendre : `async/await`, `asyncio.Event`, SSE, bases de TypeScript, lecture et agrégation de données de traces. *Critère : enquête complète depuis le navigateur, confirmation et décision par clic, flux d'actions visible ; un analyste voit dans `/admin` une enquête rejouée depuis sa trace, sa latence et son coût estimé.*
 14. **Optimisation et production**. Cache, routage de modèles, appels parallèles, Docker, authentification, sessions persistantes, un déploiement simple. Apprendre : mesurer avant et après, mise en production. *Critère : gain de coût et de latence mesuré sans baisse des evals ; application déployée avec accès protégé.*
 
 ### Compétences visées
@@ -189,7 +190,7 @@ Objectif : montée en compétence, sans échéance. Niveau minimal sur les douze
 | 7 | Tool calling, mémoire, orchestration, HITL, agent-to-agent | 3, 5, 8, 12 |
 | 8 | Évaluation : exactitude, ancrage, hallucination, latence, coût, complétion | 10 |
 | 9 | Sécurité, contrôle d'accès, PII, prompt injection, fuite de données | 11 |
-| 10 | Observabilité : prompts, modèles, tokens, décisions, échecs | 7 |
+| 10 | Observabilité : prompts, modèles, tokens, décisions, échecs | 7, 13 |
 | 11 | Optimisation du coût, de la latence et de la fiabilité | 7, 14 |
 | 12 | Passage du prototype à un service de production sécurisé et scalable | 14 |
 

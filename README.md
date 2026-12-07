@@ -37,7 +37,7 @@ python -m pytest
 
 ## Progress
 
-Last updated: 2026-12-04
+Last updated: 2026-12-07
 
 | # | Milestone | Done when | Status |
 |---|-----------|-----------|--------|
@@ -47,14 +47,23 @@ Last updated: 2026-12-04
 | 4 | Events + CLI | No `print()` in the agent | Done |
 | 5 | GLEIF + HITL in CLI | Entity chosen among candidates, bypass refused, subsidiaries listed | Done |
 | 6 | Business framing ([document](docs/business_framing.md)) | Each KPI has a measurement method, each control a code location and a test | Done |
-| 7 | Observability and LLM reliability | A run can be rebuilt from its trace; a simulated LLM outage does not crash the agent | Not started |
+| 7 | Observability and LLM reliability | A run can be rebuilt from its trace; a simulated LLM outage does not crash the agent | Done |
 | 8 | Sub-agents, skills and full process | Sourced report even when a tool fails, human decision recorded | Not started |
 | 9 | Document reading + RAG | Data extracted from a fictional document is accurate and cited; right passage retrieved above a threshold | Not started |
 | 10 | Evals + CI | Scored report; a pull request that degrades a score fails | Not started |
 | 11 | Security | Attack test suite runs in CI and passes | Not started |
 | 12 | Integrations | Case created in a mock workflow; an external agent can call this one | Not started |
-| 13 | Web application (FastAPI + TypeScript) | Full investigation in the browser, confirmation and decision by click | Not started |
+| 13 | Web application (FastAPI + TypeScript) and monitoring dashboard | Full investigation in the browser, confirmation and decision by click; a separate `/admin` menu shows traces, latency and estimated cost | Not started |
 | 14 | Optimisation and production | Measured cost/latency gain without eval regression; protected deployment | Not started |
+
+### Milestone 7 detail
+
+- [x] LLM failure is handled: an `Error` event, the session stays usable (tested with a fake LLM that raises)
+- [x] `llm.py` `call_llm`: retry with a pause on `429` only, other errors fail fast (tested, mutation checked)
+- [x] `tracing.py`: JSONL traces, one line per event (`run_id`, `ts`, `type`, fields), no-op without a path
+- [x] Every emitted event is traced through one wrapper (`with_trace`), trace file set in `config.TRACE_PATH`, ignored by git
+- [x] `llm_call` lines: turn, model, decision, attempt, error, latency, prompt and completion tokens (missing usage tolerated)
+- [x] A live investigation rebuilt from its trace: order, durations, tokens, human wait excluded for K1
 
 ### Milestone 5 detail
 
@@ -84,13 +93,13 @@ Last updated: 2026-12-04
 | Tool calling, memory, orchestration, HITL, agent-to-agent | 3, 5, 8, 12 |
 | Evaluation: accuracy, groundedness, hallucination, latency, cost, task completion | 10 |
 | Security, access control, PII, prompt injection, data leakage | 11 |
-| Observability: prompts, models, tokens, decisions, failures | 7 |
+| Observability: prompts, models, tokens, decisions, failures | 7, 13 |
 | Cost, latency and reliability optimisation | 7, 14 |
 | From prototype to production | 14 |
 
 ### Tests
 
-49 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry.
+61 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces.
 
 Deferred items are tracked in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
 
@@ -100,7 +109,8 @@ Newest first. Every commit adds a line here.
 
 | Date | Commit | Summary |
 |------|--------|---------|
-| 2026-12-04 | this commit | Close milestone 6: business framing document, add document reading to milestone 9 |
+| 2026-12-07 | this commit | Close milestone 7: LLM failure handling and retry on 429 (`llm.py`), JSONL traces with latency and tokens (`tracing.py`), monitoring dashboard added to milestone 13 |
+| 2026-12-04 | `80762e5` | Close milestone 6: business framing document, add document reading to milestone 9 |
 | 2026-12-04 | `78702bc` | Close milestone 5: system prompt for hierarchy results, `structure_complete` covers parent lookups, guard-rail test on new search |
 | 2026-12-04 | `6623820` | Add entity hierarchy to `get_entity_details`: breadth-first traversal, node limit, truncation and partial failure flags |
 | 2026-11-25 | `3ba871e` | New roadmap (milestones 6-14) covering AI engineering skills, add technical debt tracker |

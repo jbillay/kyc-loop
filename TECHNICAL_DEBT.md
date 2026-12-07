@@ -57,6 +57,21 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 | M | Stay on the Gemini free tier for now; re-evaluate provider and budget at milestones 9 and 10 (quotas) |
 | M | `max_turns`: per sub-agent plus a global call budget (milestone 8) |
 
+## Observability and LLM reliability (2026-12-07)
+
+| Prio | Item |
+|------|------|
+| M | `trace` can raise (disk full, value not JSON serializable) and then breaks the investigation: a trace must never stop the agent (catch and ignore) |
+| M | Only `429` is retried: other transient errors (5xx, timeouts) fail at once; the pause is fixed (10 s), no `Retry-After` or exponential backoff |
+| M | Traces: no PII masking (milestone 11), one file for all runs, no rotation |
+| M | Tests: tool event lines (`ToolCall`, `ToolResult`) in the trace for a run with tools, and the `Error` line after four failed attempts |
+| M | Prompt tokens grow at each turn (the whole history is resent): reduce the context (milestone 14) |
+| L | The user's request is not a trace line (only visible through tool arguments) |
+| L | `ts` of an `llm_call` line is the end of the call (the start is `ts` minus `latency_ms`) |
+| L | `ToolResult` line nests the whole `ToolCall` (redundant) |
+| L | `test_llm_call_is_traced` and `test_events_are_traced` overlap |
+| L | `call_llm` takes `session` and `turn` only to trace: decouple later (pass a logging callable) |
+
 ## Repo
 
 | Prio | Item |

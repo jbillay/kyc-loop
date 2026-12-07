@@ -7,6 +7,8 @@ from tools import TOOL_SCHEMAS, TOOL_FUNCTIONS, TOOL_WITH_CONFIRMED_LEI, TOOL_WI
 from collections.abc import Callable
 from events import Event, Report, ToolCall, ToolResult, Error, NeedConfirmation
 from dataclasses import asdict, is_dataclass
+from llm import call_llm
+from tracing import with_trace
 
 def _default(obj):
     if is_dataclass(obj):
@@ -57,13 +59,16 @@ def get_tool_result(session: Session, name: str, args: dict) -> tuple[str, bool]
     return return_result, is_error
 
 def run_agent(session: Session, user_input: str, client, emit: Callable[[Event], None], ask: Callable[[NeedConfirmation], str| None]) -> None:
+    emit = with_trace(emit, session)
     session.messages.append({"role": "user", "content": user_input})
 
     for turn in range(config.max_turns):
-        response = client.chat.completions.create(
-            model=config.model,
-            messages=session.messages,
-            tools=TOOL_SCHEMAS)
+        try:
+            response = call_llm(client, session.messages, TOOL_SCHEMAS, session, turn + 1)
+        except Exception as e:
+            emit(Error(message=f"Error occurred while fetching LLM response: {e}"))
+            return
+
         message = response.choices[0].message
         session.messages.append(message)
 
