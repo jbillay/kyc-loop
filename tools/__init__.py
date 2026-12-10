@@ -1,13 +1,15 @@
 
+from .group_screening import screen_group
 from .gleif_details import get_entity_details
 from .gleif_search import gleif_search_entity
 
 TOOL_WITHOUT_LEI = ["gleif_search_entity", "ask_user_confirmation"]
-TOOL_WITH_CONFIRMED_LEI = ["get_entity_details"]
+TOOL_WITH_CONFIRMED_LEI = ["get_entity_details", "screen_group"]
 
 TOOL_FUNCTIONS = {
     "gleif_search_entity": gleif_search_entity,
     "get_entity_details": get_entity_details,
+    "screen_group": screen_group,
 }
 
 TOOL_SCHEMAS = [
@@ -48,4 +50,16 @@ TOOL_SCHEMAS = [
             }},
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "screen_group",
+            "description": "Looks up a company in the sanctions list and returns matching candidates for the group which includes the company and its related entities. Status can be 'clear' (no match), 'possible_match' (one or more possible matches), or 'failed' (error loading the sanctions index). A possible_match is not a confirmed identification. A failed status does not mean clear. A partial status means that the screening was not complete due to missing information. Takes no argument",
+            "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": []
+            }
+        }
+    }
 ]

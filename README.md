@@ -37,7 +37,7 @@ python -m pytest
 
 ## Progress
 
-Last updated: 2026-12-07
+Last updated: 2026-12-10
 
 | # | Milestone | Done when | Status |
 |---|-----------|-----------|--------|
@@ -48,13 +48,26 @@ Last updated: 2026-12-07
 | 5 | GLEIF + HITL in CLI | Entity chosen among candidates, bypass refused, subsidiaries listed | Done |
 | 6 | Business framing ([document](docs/business_framing.md)) | Each KPI has a measurement method, each control a code location and a test | Done |
 | 7 | Observability and LLM reliability | A run can be rebuilt from its trace; a simulated LLM outage does not crash the agent | Done |
-| 8 | Sub-agents, skills and full process | Sourced report even when a tool fails, human decision recorded | Not started |
+| 8 | Sub-agents, skills and full process | Sourced report even when a tool fails, human decision recorded | In progress |
 | 9 | Document reading + RAG | Data extracted from a fictional document is accurate and cited; right passage retrieved above a threshold | Not started |
 | 10 | Evals + CI | Scored report; a pull request that degrades a score fails | Not started |
 | 11 | Security | Attack test suite runs in CI and passes | Not started |
 | 12 | Integrations | Case created in a mock workflow; an external agent can call this one | Not started |
 | 13 | Web application (FastAPI + TypeScript) and monitoring dashboard | Full investigation in the browser, confirmation and decision by click; a separate `/admin` menu shows traces, latency and estimated cost | Not started |
 | 14 | Optimisation and production | Measured cost/latency gain without eval regression; protected deployment | Not started |
+
+### Milestone 8 detail
+
+- [x] Decide which tools are Python functions and which are sub-agents
+- [x] Sanctions index built once from a public FollowTheMoney export (`scripts/build_sanctions_index.py`, data kept out of git)
+- [x] `sanctions_lookup`: case-insensitive fuzzy matching, best name per entry, `clear` / `possible_match` / `failed` (tested on a tiny fictional list)
+- [x] `quick_ratio` prefilter: about 2.5x faster, same results
+- [x] `screen_group` tool: the code screens the confirmed entity, its parents and subsidiaries; `partial` when the group structure is incomplete; GLEIF failure gives `failed` (tested)
+- [x] Live run: the whole group is screened and reported
+- [ ] `risk_score` (after defining the risk model)
+- [ ] `memory_store`
+- [ ] `subagent.py` and `skills.py`, first sub-agent
+- [ ] `report_writer`, human decision (second HITL point)
 
 ### Milestone 7 detail
 
@@ -99,7 +112,7 @@ Last updated: 2026-12-07
 
 ### Tests
 
-61 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces.
+79 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces, sanctions lookup and group screening.
 
 Deferred items are tracked in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
 
@@ -109,7 +122,8 @@ Newest first. Every commit adds a line here.
 
 | Date | Commit | Summary |
 |------|--------|---------|
-| 2026-12-07 | this commit | Close milestone 7: LLM failure handling and retry on 429 (`llm.py`), JSONL traces with latency and tokens (`tracing.py`), monitoring dashboard added to milestone 13 |
+| 2026-12-10 | this commit | Milestone 8: sanctions index script, `sanctions_lookup` (fuzzy matching, statuses), `screen_group` tool covering the whole group, system prompt for screening results |
+| 2026-12-07 | `c44545b` | Close milestone 7: LLM failure handling and retry on 429 (`llm.py`), JSONL traces with latency and tokens (`tracing.py`), monitoring dashboard added to milestone 13 |
 | 2026-12-04 | `80762e5` | Close milestone 6: business framing document, add document reading to milestone 9 |
 | 2026-12-04 | `78702bc` | Close milestone 5: system prompt for hierarchy results, `structure_complete` covers parent lookups, guard-rail test on new search |
 | 2026-12-04 | `6623820` | Add entity hierarchy to `get_entity_details`: breadth-first traversal, node limit, truncation and partial failure flags |

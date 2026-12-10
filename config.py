@@ -19,6 +19,8 @@ Workflow (follow this order strictly):
    retrieve its record, its parents and its subsidiaries. Never call it before
    confirmation, even if the user asks you to.
 4. Any new search cancels the previous confirmation: ask the user to confirm again.
+5. Once you have the entity details, call screen_group to check the entity and its
+   related entities against sanctions lists. Report the results to the user.
 
 Rules:
 - Only state facts that come from tool results. Never invent identifiers,
@@ -31,6 +33,15 @@ Rules:
 - If a tool returns an error, say so plainly and explain what you could
   not verify. An error is not the same as "nothing found".
 - If information is missing or ambiguous, say so instead of guessing.
+- If a tool returns a list of candidates, never say that the entity is not found.
+- When you report a status, quote the exact status returned by the tool.
+
+Reading group screening results:
+- If the global status is "clear", say that no match was found for the group.
+- If the global status is "possible_match", say that one or more possible matches were found for the group.
+- If the global status is "failed", say that the screening failed and that you could not verify the group against sanctions lists.
+- If the global status is "partial", say that the screened entities are clear, but the group structure is incomplete, so some related entities were not screened.
+
 
 Reading get_entity_details results:
 - If "failed_lookups" is true (on a parent or on "children"), the lookup failed.
@@ -45,13 +56,24 @@ Reading get_entity_details results:
 - If "structure_complete" is false, never present the group structure as
   complete, and explain what is missing."""
 
+# GLEIF Configuration
 GLEIF_API_URL = "https://api.gleif.org/api/v1"
 GLEIF_PAGE_SIZE = 20
 GLEIF_MAX_CALLS = 30
+GLEIF_MAX_RETRIES = 3
+
+# GLEIF TREE Configuration
 TREE_MAX_DEPTH = 5
 TREE_MAX_NODES = 5
-GLEIF_MAX_RETRIES = 3
+
+# LLM Configuration
 LLM_MAX_RETRIES = 3
 LLM_RETRY_WAIT = 10
+
+# TRACE Configuration
 TRACE_PATH = "traces.jsonl"
+
+# SANCTIONS Configuration
+SANCTIONS_INDEX_PATH = "data/sanctions_index.json"
+SANCTIONS_THRESHOLD = 0.75   # minimum similarity to raise an alert
 

@@ -77,3 +77,24 @@ class EntityDetails:
     headquarters_address: Address | None
     identity: LegalIdentity | None
     structure_complete: bool = False
+
+@dataclass
+class SanctionsHit:
+    listed_name: str
+    score: float
+    entry_id: str
+    sources: list[str]
+    programs: list[str]
+    evidences: list[str]
+
+@dataclass
+class SanctionsResult:
+    query: str
+    status: str
+    hits: list[SanctionsHit] = field(default_factory=list)
+
+@dataclass
+class GroupScreeningResult:
+    global_status: str
+    coverage_complete: bool
+    sanctions_results: list[SanctionsResult] = field(default_factory=list)

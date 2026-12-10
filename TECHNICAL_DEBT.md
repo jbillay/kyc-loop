@@ -72,6 +72,23 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 | L | `test_llm_call_is_traced` and `test_events_are_traced` overlap |
 | L | `call_llm` takes `session` and `turn` only to trace: decouple later (pass a logging callable) |
 
+## Sanctions screening (2026-12-10)
+
+| Prio | Item |
+|------|------|
+| H | Screening is only required by the system prompt: enforce it in code (e.g. no report without a `screen_group` result) |
+| H | Non-Latin names (e.g. Armenian script) cannot match a Latin list and come back `clear`: transliterate or flag them as not comparable |
+| H | An entity on the list but without a GLEIF record (e.g. `Yatai New City`) is never screened: the guard-rail blocks any check without a confirmed LEI |
+| H | Check the licence of the sanctions data export before any non-personal use |
+| M | Threshold `0.75` not validated: measure false positives / negatives with eval cases (milestone 10) |
+| M | Index reloaded from disk for every name (about 2 s each): load once and reuse |
+| M | GLEIF structure fetched twice (`get_entity_details`, then inside `screen_group`): reuse it |
+| M | Only Organization / Company / LegalEntity entries; persons (directors, UBOs) not screened |
+| M | `SanctionsResult` does not carry the LEI of the screened entity (only the name) |
+| L | 4 list entries without any name are skipped |
+| L | Tool description: `failed` can also come from GLEIF, wording of `partial` |
+| L | Generalise the "no `lei` in schema" test to every tool of `TOOL_WITH_CONFIRMED_LEI` |
+
 ## Repo
 
 | Prio | Item |

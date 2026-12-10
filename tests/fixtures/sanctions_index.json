@@ -1,0 +1,9 @@
+[
+  {
+    "id": "TEST-1",
+    "names": ["Alpha Trading Company LLC", "ATC Holdings"],
+    "sources": ["test_list"],
+    "programs": ["TEST-PROG"],
+    "evidences": ["https://example.org/TEST-1"]
+  }
+]

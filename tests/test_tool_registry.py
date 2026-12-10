@@ -1,4 +1,5 @@
 from tools import TOOL_FUNCTIONS, TOOL_SCHEMAS, TOOL_WITH_CONFIRMED_LEI
+import inspect
 
 def schema_of(name):
     # parcourt TOOL_SCHEMAS et retourne le schéma dont ["function"]["name"] == name
@@ -22,3 +23,8 @@ def test_get_entity_details_schema_has_no_lei_parameter():
 def test_confirmed_lei_tools_exist_in_registry():
     for tool_name in TOOL_WITH_CONFIRMED_LEI:
         assert tool_name in TOOL_FUNCTIONS
+
+def test_confirmed_lei_tools_accept_a_lei_argument():
+    for tool_name in TOOL_WITH_CONFIRMED_LEI:
+        parameters = inspect.signature(TOOL_FUNCTIONS[tool_name]).parameters
+        assert "lei" in parameters, tool_name
