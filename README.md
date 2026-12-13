@@ -37,7 +37,7 @@ python -m pytest
 
 ## Progress
 
-Last updated: 2026-12-10
+Last updated: 2026-12-13
 
 | # | Milestone | Done when | Status |
 |---|-----------|-----------|--------|
@@ -66,7 +66,10 @@ Last updated: 2026-12-10
 - [x] Live run: the whole group is screened and reported
 - [ ] `risk_score` (after defining the risk model)
 - [ ] `memory_store`
-- [ ] `subagent.py` and `skills.py`, first sub-agent
+- [x] `web_search` function (Tavily): failures give a `failed` status, never an empty success (tested)
+- [x] `adverse_media` skill and `load_skill` (`skill_loader.py`): a skill without a valid header is rejected (tested)
+- [x] Reusable agent loop: `AgentSpec` (tools, functions, turn limit), tools outside the spec are refused by code, every run returns an `AgentResult` (tested)
+- [ ] `subagent.py`, first sub-agent (`adverse_media`)
 - [ ] `report_writer`, human decision (second HITL point)
 
 ### Milestone 7 detail
@@ -112,7 +115,7 @@ Last updated: 2026-12-10
 
 ### Tests
 
-79 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces, sanctions lookup and group screening.
+91 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces, sanctions lookup and group screening, web search, skill loading.
 
 Deferred items are tracked in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
 
@@ -122,7 +125,8 @@ Newest first. Every commit adds a line here.
 
 | Date | Commit | Summary |
 |------|--------|---------|
-| 2026-12-10 | this commit | Milestone 8: sanctions index script, `sanctions_lookup` (fuzzy matching, statuses), `screen_group` tool covering the whole group, system prompt for screening results |
+| 2026-12-13 | this commit | Milestone 8: Tavily web search, `adverse_media` skill and loader, agent loop reusable by sub-agents (`AgentSpec`, `AgentResult`, tool allow-list) |
+| 2026-12-10 | `d48d0f2` | Milestone 8: sanctions index script, `sanctions_lookup` (fuzzy matching, statuses), `screen_group` tool covering the whole group, system prompt for screening results |
 | 2026-12-07 | `c44545b` | Close milestone 7: LLM failure handling and retry on 429 (`llm.py`), JSONL traces with latency and tokens (`tracing.py`), monitoring dashboard added to milestone 13 |
 | 2026-12-04 | `80762e5` | Close milestone 6: business framing document, add document reading to milestone 9 |
 | 2026-12-04 | `78702bc` | Close milestone 5: system prompt for hierarchy results, `structure_complete` covers parent lookups, guard-rail test on new search |

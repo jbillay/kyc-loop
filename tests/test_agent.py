@@ -1,5 +1,5 @@
 import json
-from models import CandidateEntity, SearchResult
+from models import AgentSpec, CandidateEntity, SearchResult
 from session import Session
 from agent import run_agent
 from events import Report, ToolResult, Error
@@ -34,10 +34,10 @@ def test_investigate_not_allowed_before_confirmation(monkeypatch):
         calls.append(kwargs)            # chaque appel laisse une trace
         return True
     monkeypatch.setitem(TOOL_FUNCTIONS, "gleif_search_entity", fake_search)
-    monkeypatch.setitem(TOOL_FUNCTIONS, "investigate_entity", fake_investigate)
+    monkeypatch.setitem(TOOL_FUNCTIONS, "get_entity_details", fake_investigate)
     llm = FakeLLM([
         llm_response(tool_calls=[tool_call("c1", "gleif_search_entity", {"name": "alpha"})]),
-        llm_response(tool_calls=[tool_call("c2", "investigate_entity", {"LEI": "12345678901234567890"})]),
+        llm_response(tool_calls=[tool_call("c2", "get_entity_details", {"LEI": "12345678901234567890"})]),
         llm_response(content="done"),
     ])
     session = Session()
@@ -46,16 +46,16 @@ def test_investigate_not_allowed_before_confirmation(monkeypatch):
     messages = tool_messages(session)
     assert len(events) == 5
     assert events[0].name == "gleif_search_entity"
-    assert events[2].name == "investigate_entity"
+    assert events[2].name == "get_entity_details"
     assert isinstance(events[1], ToolResult)
     assert isinstance(events[3], ToolResult)
     assert not events[1].is_error
     assert calls == []
     assert events[3].is_error
-    assert events[3].tool_call.name == "investigate_entity"
+    assert events[3].tool_call.name == "get_entity_details"
     assert messages[1]["tool_call_id"] == "c2"
-    assert "not allowed" in messages[1]["content"]
-    assert "not allowed" in events[3].result
+    assert "confirmed LEI" in messages[1]["content"]
+    assert "confirmed LEI" in events[3].result
     assert session.candidates == [fake_candidate]
     assert isinstance(events[4], Report)
 
@@ -183,11 +183,12 @@ def test_llm_failure_emits_error():
     llm = FakeLLM([
         Exception("Simulated LLM failure"),
     ])
-    run_agent(session, "alpha", llm, events.append, lambda need: None)
+    result = run_agent(session, "alpha", llm, events.append, lambda need: None)
     assert len(events) == 1
     assert isinstance(events[0], Error)
     assert "Simulated LLM failure" in events[0].message
     assert session.messages == [{"role": "user", "content": "alpha"}]
+    assert result.error is not None
 
 def test_llm_call_is_traced(tmp_path):
     path = tmp_path / "trace.jsonl"
@@ -216,3 +217,36 @@ def test_events_are_traced(tmp_path):
     lines = path.read_text(encoding="utf-8").splitlines()
     types = [json.loads(line)["type"] for line in lines]
     assert types == ["llm_call", "Report"]
+
+def test_run_agent_returns_final_answer():
+    session = Session()
+    events = []
+    llm = FakeLLM([llm_response(content="done")])
+    result = run_agent(session, "alpha", llm, events.append, lambda need: None)
+    assert result.content == "done"
+
+def test_run_agent_returns_max_turns_error(monkeypatch):
+    monkeypatch.setattr("config.max_turns", 0)
+    session = Session()
+    events = []
+    llm = FakeLLM([llm_response(content="done")])
+    result = run_agent(session, "alpha", llm, events.append, lambda need: None)
+    assert "Maximum turns reached" in result.error
+
+def test_tool_outside_spec_is_refused():
+    session = Session()
+    session.candidates = [fake_candidate]   # one fictional candidate, so HITL could run
+    asked = []
+    events = []
+    llm = FakeLLM([
+        llm_response(tool_calls=[tool_call("1", "ask_user_confirmation", {})]),
+        llm_response(content="done"),
+    ])
+    spec = AgentSpec(schemas=[], functions={}, max_turns=3)
+
+    result = run_agent(session, "alpha", llm, events.append, asked.append, spec=spec)
+
+    assert asked == []                        # the human was never asked
+    assert events[1].is_error
+    assert "not allowed" in events[1].result
+    assert result.content == "done"           # the loop carried on

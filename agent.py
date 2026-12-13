@@ -1,7 +1,6 @@
-
 import json
 import config
-from models import SearchResult
+from models import SearchResult, AgentResult, AgentSpec
 from session import Session
 from tools import TOOL_SCHEMAS, TOOL_FUNCTIONS, TOOL_WITH_CONFIRMED_LEI, TOOL_WITHOUT_LEI
 from collections.abc import Callable
@@ -45,9 +44,9 @@ def error_missing_lei(name: str) -> tuple[str, bool]:
     return_result = f"The tool {name} is not allowed to execute without a confirmed LEI. Call gleif_search, then ask_user_confirmation, before using this tool."
     return return_result, True
 
-def get_tool_result(session: Session, name: str, args: dict) -> tuple[str, bool]:
+def get_tool_result(session: Session, name: str, args: dict, functions: dict) -> tuple[str, bool]:
     is_error = False
-    result = TOOL_FUNCTIONS[name](**args)  # appel de la fonction correspondante
+    result = functions[name](**args)  # appel de la fonction correspondante
     if result is not None:
         return_result = _serialize(result)
     else:
@@ -58,29 +57,38 @@ def get_tool_result(session: Session, name: str, args: dict) -> tuple[str, bool]
         session.confirmed_lei = None
     return return_result, is_error
 
-def run_agent(session: Session, user_input: str, client, emit: Callable[[Event], None], ask: Callable[[NeedConfirmation], str| None]) -> None:
+def run_agent(session: Session, user_input: str, client, emit: Callable[[Event], None], ask: Callable[[NeedConfirmation], str| None], spec: AgentSpec | None = None) -> AgentResult:
+    if spec is None:
+        spec = AgentSpec(TOOL_SCHEMAS, TOOL_FUNCTIONS, config.max_turns)
+    allowed = {schema["function"]["name"] for schema in spec.schemas}
+    max_turns = spec.max_turns
     emit = with_trace(emit, session)
     session.messages.append({"role": "user", "content": user_input})
 
-    for turn in range(config.max_turns):
+    for turn in range(max_turns):
         try:
-            response = call_llm(client, session.messages, TOOL_SCHEMAS, session, turn + 1)
+            response = call_llm(client, session.messages, spec.schemas, session, turn + 1)
         except Exception as e:
-            emit(Error(message=f"Error occurred while fetching LLM response: {e}"))
-            return
+            message = f"Error occurred while fetching LLM response: {e}"
+            emit(Error(message=message))
+            return AgentResult(content=None, error=message)
 
         message = response.choices[0].message
         session.messages.append(message)
 
         if not message.tool_calls:
             emit(Report(content=message.content))
-            return
+            return AgentResult(content=message.content, error=None)
 
         for call in message.tool_calls:
             try:
                 tool_call = None
                 name = call.function.name
-                if name == "ask_user_confirmation":
+                if name not in allowed:
+                    tool_call = ToolCall(name=name, arguments={})
+                    emit(tool_call)
+                    (return_result, is_error) = (f"The tool {name} is not allowed for this agent.", True)
+                elif name == "ask_user_confirmation":
                     tool_call = ToolCall(name=name, arguments={})
                     emit(tool_call)
                     (return_result, is_error) = _confirm_entity(session, ask)
@@ -95,10 +103,12 @@ def run_agent(session: Session, user_input: str, client, emit: Callable[[Event],
                         args["lei"] = session.confirmed_lei
                     tool_call = ToolCall(name=name, arguments=args)
                     emit(tool_call)
-                    (return_result, is_error) = get_tool_result(session, name, args)
+                    (return_result, is_error) = get_tool_result(session, name, args, spec.functions)
                 emit(ToolResult(tool_call=tool_call, result=return_result, is_error=is_error))
             except Exception as e:
                 return_result = f"Error occurred while executing {name}: {e}"
                 emit(ToolResult(tool_call=tool_call, result=return_result, is_error=True))
             session.messages.append({"role": "tool", "content": return_result, "tool_call_id": call.id})
-    emit(Error(message="Maximum turns reached without a final answer."))
+    max_turns_message = f"Maximum turns reached without a final answer after {max_turns} turns."
+    emit(Error(message=max_turns_message))
+    return AgentResult(content=None, error=max_turns_message)

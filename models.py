@@ -98,3 +98,29 @@ class GroupScreeningResult:
     global_status: str
     coverage_complete: bool
     sanctions_results: list[SanctionsResult] = field(default_factory=list)
+
+@dataclass
+class WebArticle:
+    title: str
+    url: str
+    content: str | None
+    score: float | None
+    published_date: str | None
+
+@dataclass
+class WebSearchResult:
+    query: str
+    status: str
+    articles: list[WebArticle] = field(default_factory=list)
+    error: str | None = None
+
+@dataclass
+class AgentSpec:
+    schemas: list      # what the model sees
+    functions: dict    # what can be executed
+    max_turns: int
+
+@dataclass
+class AgentResult:
+    content: str | None
+    error: str | None = None

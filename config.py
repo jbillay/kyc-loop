@@ -77,3 +77,8 @@ TRACE_PATH = "traces.jsonl"
 SANCTIONS_INDEX_PATH = "data/sanctions_index.json"
 SANCTIONS_THRESHOLD = 0.75   # minimum similarity to raise an alert
 
+# WEB SEARCH Configuration
+TAVILY_KEY = os.getenv("TAVILY_KEY")
+TAVILY_URL = "https://api.tavily.com/search"
+TAVILY_MAX_RESULTS = 5
+TAVILY_TIMEOUT = 10  # seconds

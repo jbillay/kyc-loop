@@ -89,6 +89,17 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 | L | Tool description: `failed` can also come from GLEIF, wording of `partial` |
 | L | Generalise the "no `lei` in schema" test to every tool of `TOOL_WITH_CONFIRMED_LEI` |
 
+## Web search and sub-agents (2026-12-13)
+
+| Prio | Item |
+|------|------|
+| H | Web page titles and content are untrusted: only the skill text protects against prompt injection (milestone 11) |
+| M | Source quality: many Tavily results are low reliability and the score measures relevance, not reliability |
+| M | No retry on Tavily `429`, no cumulated search budget |
+| L | `web_search`: an unexpected error body or an article without `title`/`url` raises instead of returning `failed` |
+| L | `web_search` docstring out of date; fake dates in tests are ISO, real ones are RFC 1123 |
+| L | System prompt typo ("notverify") and wording of `partial` |
+
 ## Repo
 
 | Prio | Item |
