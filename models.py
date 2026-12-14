@@ -124,3 +124,8 @@ class AgentSpec:
 class AgentResult:
     content: str | None
     error: str | None = None
+
+@dataclass
+class SessionMessage:
+    message: str | None
+    error: bool = False

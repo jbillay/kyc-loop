@@ -37,7 +37,7 @@ python -m pytest
 
 ## Progress
 
-Last updated: 2026-12-13
+Last updated: 2026-12-14
 
 | # | Milestone | Done when | Status |
 |---|-----------|-----------|--------|
@@ -69,7 +69,11 @@ Last updated: 2026-12-13
 - [x] `web_search` function (Tavily): failures give a `failed` status, never an empty success (tested)
 - [x] `adverse_media` skill and `load_skill` (`skill_loader.py`): a skill without a valid header is rejected (tested)
 - [x] Reusable agent loop: `AgentSpec` (tools, functions, turn limit), tools outside the spec are refused by code, every run returns an `AgentResult` (tested)
-- [ ] `subagent.py`, first sub-agent (`adverse_media`)
+- [x] First sub-agent `adverse_media` (`subagent.py`, `subagents/adverse_media.py`): clean context, confirmed entity inherited, `web_search` only, never starts without the confirmed entity (tested)
+- [x] Sub-agent answer validated by code: JSON object with a known `status`, otherwise a failure (tested)
+- [x] Live run on a public case: one search, sourced findings
+- [ ] Reject a report that cites a URL absent from the search results
+- [ ] `adverse_media` delegation tool for the orchestrator, `agent` field on events
 - [ ] `report_writer`, human decision (second HITL point)
 
 ### Milestone 7 detail
@@ -115,7 +119,7 @@ Last updated: 2026-12-13
 
 ### Tests
 
-91 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces, sanctions lookup and group screening, web search, skill loading.
+104 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces, sanctions lookup and group screening, web search, skill loading, sub-agent context and report validation.
 
 Deferred items are tracked in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
 
@@ -125,7 +129,8 @@ Newest first. Every commit adds a line here.
 
 | Date | Commit | Summary |
 |------|--------|---------|
-| 2026-12-13 | this commit | Milestone 8: Tavily web search, `adverse_media` skill and loader, agent loop reusable by sub-agents (`AgentSpec`, `AgentResult`, tool allow-list) |
+| 2026-12-14 | this commit | Milestone 8: first sub-agent (`adverse_media`) with isolated context and code validation of its JSON report |
+| 2026-12-13 | `578d7fe` | Milestone 8: Tavily web search, `adverse_media` skill and loader, agent loop reusable by sub-agents (`AgentSpec`, `AgentResult`, tool allow-list) |
 | 2026-12-10 | `d48d0f2` | Milestone 8: sanctions index script, `sanctions_lookup` (fuzzy matching, statuses), `screen_group` tool covering the whole group, system prompt for screening results |
 | 2026-12-07 | `c44545b` | Close milestone 7: LLM failure handling and retry on 429 (`llm.py`), JSONL traces with latency and tokens (`tracing.py`), monitoring dashboard added to milestone 13 |
 | 2026-12-04 | `80762e5` | Close milestone 6: business framing document, add document reading to milestone 9 |

@@ -100,6 +100,17 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 | L | `web_search` docstring out of date; fake dates in tests are ISO, real ones are RFC 1123 |
 | L | System prompt typo ("notverify") and wording of `partial` |
 
+## Adverse media sub-agent (2026-12-14)
+
+| Prio | Item |
+|------|------|
+| H | Cited URLs are not yet checked against the search results |
+| M | Live run: one English search only for a German entity, status still `completed`: measure with evals (milestone 10) |
+| M | Live run: unknown sources rated `medium` instead of `low`: measure with evals |
+| M | Only `status` is validated, not the findings (severity, sources, identity) |
+| M | No cumulated LLM / search budget across agents |
+| L | A bare ```` ``` ```` fence without `json` is rejected; typo "Unknowed status" |
+
 ## Repo
 
 | Prio | Item |
