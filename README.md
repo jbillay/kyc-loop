@@ -64,7 +64,8 @@ Last updated: 2026-12-15
 - [x] `quick_ratio` prefilter: about 2.5x faster, same results
 - [x] `screen_group` tool: the code screens the confirmed entity, its parents and subsidiaries; `partial` when the group structure is incomplete; GLEIF failure gives `failed` (tested)
 - [x] Live run: the whole group is screened and reported
-- [ ] `risk_score` (after defining the risk model)
+- [x] Risk model defined with the project owner ([document](docs/risk_model.md)): triggers force High, weighted score, missing mandatory signal gives `not_computable`
+- [ ] `risk_score` (small pure functions per criterion, tables in a data file)
 - [ ] `memory_store`
 - [x] `web_search` function (Tavily): failures give a `failed` status, never an empty success (tested)
 - [x] `adverse_media` skill and `load_skill` (`skill_loader.py`): a skill without a valid header is rejected (tested)
@@ -132,7 +133,8 @@ Newest first. Every commit adds a line here.
 
 | Date | Commit | Summary |
 |------|--------|---------|
-| 2026-12-15 | this commit | Milestone 8: URL check on the sub-agent answer, delegation tool in the agent loop (`AgentSpec.delegates`), `agent_specs.py` with the main agent spec, system prompt for adverse media, per-agent tracing (no double write, `agent` field on trace lines), first full run with a sub-agent |
+| 2026-12-15 | this commit | Milestone 8: risk model defined (`docs/risk_model.md`: triggers, weighted score, FATF country table, `not_computable`), file naming rule and risk model reference in `CLAUDE.md` |
+| 2026-12-15 | `15dacf1` | Milestone 8: URL check on the sub-agent answer, delegation tool in the agent loop (`AgentSpec.delegates`), `agent_specs.py` with the main agent spec, system prompt for adverse media, per-agent tracing (no double write, `agent` field on trace lines), first full run with a sub-agent |
 | 2026-12-14 | `12632c5` | Milestone 8: first sub-agent (`adverse_media`) with isolated context and code validation of its JSON report |
 | 2026-12-13 | `578d7fe` | Milestone 8: Tavily web search, `adverse_media` skill and loader, agent loop reusable by sub-agents (`AgentSpec`, `AgentResult`, tool allow-list) |
 | 2026-12-10 | `d48d0f2` | Milestone 8: sanctions index script, `sanctions_lookup` (fuzzy matching, statuses), `screen_group` tool covering the whole group, system prompt for screening results |

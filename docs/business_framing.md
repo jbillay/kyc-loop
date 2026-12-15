@@ -73,4 +73,4 @@ Approvals by risk level (first version, to be refined later):
 
 ## 9. To be defined later
 
-- **Risk assessment model**: criteria, weighting and thresholds for the Low, Medium and High levels. Needed before the `risk_score` tool (milestone 8).
+- ~~Risk assessment model~~: defined on 2026-12-15, see [risk_model.md](risk_model.md).

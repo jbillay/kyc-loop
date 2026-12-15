@@ -47,7 +47,6 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 | Prio | Item |
 |------|------|
 | H | Before screening (milestone 8): raise `TREE_MAX_NODES` (5) and `GLEIF_MAX_CALLS` (30), a typical group has about 10 subsidiaries |
-| M | Define the risk assessment model: criteria, weighting, thresholds (before `risk_score`, milestone 8) |
 
 ## Prompt and LLM
 
@@ -120,6 +119,16 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 | M | The main agent can still conclude without calling `adverse_media`: only the prompt asks for it (enforce in code before the final report) |
 | L | The `Report` event carries the final answer of any agent (misleading name); events do not carry the agent, only trace lines do |
 | L | `scripts/try_adverse_media.py` kept out of git (names a real group): take the name from the command line |
+
+## Risk model (2026-12-15)
+
+| Prio | Item |
+|------|------|
+| M | Country risk uses the FATF lists only (offshore and tax centres not covered unless listed); the file carries the list date and must be refreshed |
+| M | Legal form scored by entity category, not by ISO 20275 code: trusts and foundations hide inside `GENERAL` (code table is v2) |
+| M | Entity categories and parent exception reasons other than the observed ones come from the GLEIF standard: check against the documentation |
+| M | Weights, thresholds and notes are first values: calibrate on real cases and evals |
+| L | No PEP or beneficial owner criterion (GLEIF gives no natural persons) |
 
 ## Repo
 

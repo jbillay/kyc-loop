@@ -1,0 +1,95 @@
+# Risk assessment model (version 1)
+
+Defined with the project owner on 2026-12-15. The score is computed by deterministic code (`risk_score`), never by the model. Weights, thresholds and tables live in a data file, not in the code, so they can change without touching the program. Every value below is a first version, to be calibrated on real cases.
+
+## 1. Order of evaluation
+
+1. **Mandatory signals**: sanctions (`screen_group`) and adverse media. If one has status `failed`, the result is `not_computable` with the list of missing signals. No level is invented.
+2. **Weighted score** (0 to 100) and the matching level.
+3. **Triggers**: any trigger forces the level to High.
+4. **Partial coverage**: if a source has status `partial`, the level goes up by one (capped at High) and a warning is added.
+
+The result always carries a justification: score per criterion, triggers hit, warnings.
+
+## 2. Triggers (force High)
+
+| # | Trigger | Data |
+|---|---|---|
+| T1 | Entity not active | `status != "ACTIVE"` (a lapsed LEI is only a warning) |
+| T2 | Sanctions possible match | `screen_group` global status `possible_match` |
+| T3 | Serious established adverse media | a finding with severity `high`, `confirmed` true and outcome not `acquitted` (an acquitted case stays a warning) |
+
+## 3. Weighted score
+
+| Criterion | Weight | Note (0-100) |
+|---|---|---|
+| Country risk | 35 | highest of legal address country and headquarters country |
+| Adverse media | 25 | highest note among the findings |
+| Legal form | 15 | entity category |
+| Complexity | 15 | highest of ownership opacity and group size |
+| Age | 10 | creation date bracket |
+
+Levels: score < 35 Low, 35 to 64 Medium, 65 and above High.
+
+### Country (FATF lists, public, page dated 30 October 2026)
+
+Source: https://www.fatf-gafi.org/en/countries/black-and-grey-lists.html
+
+| Case | Note | Warning |
+|---|---|---|
+| Call for action ("black"): KP, IR, MM | 100 | yes |
+| Increased monitoring ("grey"): AO, BO, BA, CM, HT, IQ, KE, KW, LA, LB, NP, PG, SS, SY, VE, VN, VG, YE | 70 | yes |
+| Country absent from the FATF lists | 0 | no |
+| Missing or invalid country code | 50 | yes |
+
+### Adverse media
+
+| Severity | Confirmed and not acquitted | Unconfirmed or acquitted |
+|---|---|---|
+| high | 100 | 50 |
+| medium | 60 | 30 |
+| low | 25 | 10 |
+
+No finding with status `completed`: 0. Defensive reading of the sub-agent answer (written by a model): missing or unknown severity counts as `medium` with a warning, missing `confirmed` as unconfirmed, missing `outcome` as not acquitted.
+
+### Legal form (entity category)
+
+| Category | Note |
+|---|---|
+| GENERAL | 0 |
+| INTERNATIONAL_ORGANIZATION, RESIDENT_GOVERNMENT_ENTITY | 20 |
+| BRANCH | 40 |
+| SOLE_PROPRIETOR | 50 |
+| FUND | 60 |
+| Missing or unknown | 50 + warning |
+
+### Complexity (highest of the two notes)
+
+Ownership opacity, on the direct and the ultimate parent (highest note):
+
+| Situation | Note |
+|---|---|
+| Known parent, no exception | 0 |
+| `NO_KNOWN_PERSON`, `NON_CONSOLIDATING` | 20 |
+| `NATURAL_PERSONS` | 60 |
+| Non-disclosure reason (for example `NON_PUBLIC`, `LEGAL_OBSTACLES`) | 80 |
+| Other reason or failed parent lookup | 50 + warning |
+
+Group size: `direct_children_total` up to 25 gives 0, above 25 gives 60 (threshold in `config.py`).
+
+### Age (creation date, reference date passed as a parameter)
+
+| Age | Note |
+|---|---|
+| under 1 year | 100 |
+| 1 to under 3 years | 60 |
+| 3 to under 10 years | 20 |
+| 10 years and more | 0 |
+| Missing, unreadable or future date | 50 + warning |
+
+## 4. Known limits (version 1)
+
+- Country risk uses the FATF lists only: offshore and tax centres are not covered unless listed.
+- Legal form uses the entity category, not the ISO 20275 code: trusts and foundations hide inside `GENERAL`.
+- Exception reasons other than `NO_KNOWN_PERSON` and `NON_CONSOLIDATING`, and entity categories other than `GENERAL`, come from the GLEIF standard and must be checked against the documentation before coding.
+- GLEIF gives no natural persons: no PEP or beneficial owner criterion.
