@@ -1,5 +1,6 @@
+import json
 from session import Session
-from subagents.adverse_media import build_user_message, adverse_media_spec, run_adverse_media, validate_report
+from subagents.adverse_media import build_user_message, adverse_media_spec, find_unknown_urls, run_adverse_media, validate_report
 from models import CandidateEntity
 from helpers import fake_response, FakeLLM, llm_response, tool_call
 from agent import run_agent
@@ -92,7 +93,7 @@ def test_sub_agent_reports_llm_failure():
     parent = Session(confirmed_lei=candidate.lei, candidates=[candidate])
     llm = FakeLLM([Exception("Simulated LLM failure")])
     events = []
-    
+
     result = run_adverse_media(parent, llm, events.append)
 
     assert result.content is None
@@ -135,3 +136,30 @@ def test_report_that_is_a_list_is_rejected():
     result = validate_report("[1, 2]")
     assert result.content is None
     assert result.error
+
+def run_with_cited_url(monkeypatch, cited_url):
+    body = {"results": [{"title": "Real article", "url": "https://example.com/real"}]}
+    monkeypatch.setattr("tools.tavily_search.requests.post",
+                        lambda url, **kwargs: fake_response(200, body))
+    answer = {"status": "completed", "findings": [{"sources": [{"url": cited_url}]}]}
+    llm = FakeLLM([
+        llm_response(tool_calls=[tool_call("1", "web_search", {"query": "Northwind fraud"})]),
+        llm_response(content=json.dumps(answer)),
+    ])
+    candidate = CandidateEntity(
+        lei="TEST0000000000000002", legal_name="Northwind Trading GmbH",
+        country="DE", city="Hamburg", status="ACTIVE", lei_status="ISSUED",
+    )
+    parent = Session(confirmed_lei=candidate.lei, candidates=[candidate])
+    return run_adverse_media(parent, llm, lambda event: None)
+
+
+def test_answer_citing_a_searched_url_is_accepted(monkeypatch):
+    result = run_with_cited_url(monkeypatch, "https://example.com/real")
+    assert result.error is None
+
+
+def test_answer_citing_an_invented_url_is_rejected(monkeypatch):
+    result = run_with_cited_url(monkeypatch, "https://example.com/invented")
+    assert result.content is None
+    assert "https://example.com/invented" in result.error

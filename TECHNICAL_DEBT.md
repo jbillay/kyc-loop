@@ -104,12 +104,22 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 
 | Prio | Item |
 |------|------|
-| H | Cited URLs are not yet checked against the search results |
 | M | Live run: one English search only for a German entity, status still `completed`: measure with evals (milestone 10) |
 | M | Live run: unknown sources rated `medium` instead of `low`: measure with evals |
 | M | Only `status` is validated, not the findings (severity, sources, identity) |
 | M | No cumulated LLM / search budget across agents |
 | L | A bare ```` ``` ```` fence without `json` is rejected; typo "Unknowed status" |
+| L | `collect_urls` assumes every successful tool result is a JSON with `articles` (true while `web_search` is the only tool) |
+
+## Delegation and agent specs (2026-12-15)
+
+| Prio | Item |
+|------|------|
+| M | `max_turns` raised to 10 for every default agent, not per agent; to measure with evals |
+| M | A sub-agent that fails or is refused is only covered with a fake delegate, not with the real `adverse_media` |
+| M | The main agent can still conclude without calling `adverse_media`: only the prompt asks for it (enforce in code before the final report) |
+| L | The `Report` event carries the final answer of any agent (misleading name); events do not carry the agent, only trace lines do |
+| L | `scripts/try_adverse_media.py` kept out of git (names a real group): take the name from the command line |
 
 ## Repo
 

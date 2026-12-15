@@ -20,7 +20,7 @@ def call_llm(client, messages, tools, session, turn):
                 decision = "answer"
             else:
                 decision = [c.function.name for c in message.tool_calls]
-            trace(session.trace_path, session.run_id, "llm_call",
+            trace(session.trace_path, session.run_id, "llm_call", session.agent,
                 turn=turn, model=config.model, decision=decision, 
                 attempt=attempt + 1, error=None, latency_ms=latency_ms,
                 prompt_tokens=prompt_tokens,
@@ -30,7 +30,7 @@ def call_llm(client, messages, tools, session, turn):
             is_rate_limit = getattr(e, "status_code", None) == 429
             is_last_attempt = attempt == config.LLM_MAX_RETRIES
             latency_ms = round((time.perf_counter() - start) * 1000)
-            trace(session.trace_path, session.run_id, "llm_call",
+            trace(session.trace_path, session.run_id, "llm_call", session.agent,
                     turn=turn, model=config.model, attempt=attempt + 1, error=str(e), latency_ms=latency_ms)
             if not is_rate_limit or is_last_attempt:
                 raise

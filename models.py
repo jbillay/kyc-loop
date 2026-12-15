@@ -119,6 +119,7 @@ class AgentSpec:
     schemas: list      # what the model sees
     functions: dict    # what can be executed
     max_turns: int
+    delegates: set = field(default_factory=set)
 
 @dataclass
 class AgentResult:

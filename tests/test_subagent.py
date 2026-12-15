@@ -14,7 +14,7 @@ def test_sub_session_has_clean_context():
         trace_path="trace.jsonl"
     )   # with some history and a confirmed LEI
 
-    child = build_sub_session(parent, "You are a test agent.")
+    child = build_sub_session(parent, "You are a test agent.", "adverse_media")
 
     print(child.messages)
     assert len(child.messages) == 1
@@ -22,6 +22,7 @@ def test_sub_session_has_clean_context():
     assert child.run_id == parent.run_id
     assert child.messages[0] == {"role": "system", "content": "You are a test agent."}
     assert child.trace_path == parent.trace_path
+    assert child.agent == "adverse_media"
 
 def test_sub_session_wihtout_LEI():
     parent = Session(
@@ -33,6 +34,6 @@ def test_sub_session_wihtout_LEI():
         ],
     )   # with some history and a confirmed LEI
     with pytest.raises(ValueError, match="The confirmed LEI is missing"):
-        child = build_sub_session(parent, "You are a test agent.")
+        child = build_sub_session(parent, "You are a test agent.", "adverse_media")
 
 

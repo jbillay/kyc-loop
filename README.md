@@ -37,7 +37,7 @@ python -m pytest
 
 ## Progress
 
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 
 | # | Milestone | Done when | Status |
 |---|-----------|-----------|--------|
@@ -72,8 +72,11 @@ Last updated: 2026-12-14
 - [x] First sub-agent `adverse_media` (`subagent.py`, `subagents/adverse_media.py`): clean context, confirmed entity inherited, `web_search` only, never starts without the confirmed entity (tested)
 - [x] Sub-agent answer validated by code: JSON object with a known `status`, otherwise a failure (tested)
 - [x] Live run on a public case: one search, sourced findings
-- [ ] Reject a report that cites a URL absent from the search results
-- [ ] `adverse_media` delegation tool for the orchestrator, `agent` field on events
+- [x] Reject a report that cites a URL absent from the search results (URLs collected from the search results by wrapping `emit`, compared by code) (tested)
+- [x] Delegation: `AgentSpec.delegates`, a delegated tool receives the session, client and emit instead of model arguments; its error goes back to the model; the confirmed-entity guard-rail applies first (tested)
+- [x] `agent_specs.py`: main agent spec (GLEIF, sanctions tools plus the `adverse_media` delegation), system prompt step and reading rules for adverse media, `max_turns` raised to 10 (tested)
+- [x] Live run on a public case: 9 LLM calls (6 main agent, 3 sub-agent), sub-agent searches in parallel, no unknown URL
+- [x] Tracing: each `run_agent` traces with its own session, a delegate receives the raw `emit` (no double write); every trace line carries an `agent` field (`main`, `adverse_media`) (tested, checked on a live run)
 - [ ] `report_writer`, human decision (second HITL point)
 
 ### Milestone 7 detail
@@ -119,7 +122,7 @@ Last updated: 2026-12-14
 
 ### Tests
 
-104 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces, sanctions lookup and group screening, web search, skill loading, sub-agent context and report validation.
+113 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces, sanctions lookup and group screening, web search, skill loading, sub-agent context, report and URL validation, delegation, agent specs, per-agent tracing.
 
 Deferred items are tracked in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
 
@@ -129,7 +132,8 @@ Newest first. Every commit adds a line here.
 
 | Date | Commit | Summary |
 |------|--------|---------|
-| 2026-12-14 | this commit | Milestone 8: first sub-agent (`adverse_media`) with isolated context and code validation of its JSON report |
+| 2026-12-15 | this commit | Milestone 8: URL check on the sub-agent answer, delegation tool in the agent loop (`AgentSpec.delegates`), `agent_specs.py` with the main agent spec, system prompt for adverse media, per-agent tracing (no double write, `agent` field on trace lines), first full run with a sub-agent |
+| 2026-12-14 | `12632c5` | Milestone 8: first sub-agent (`adverse_media`) with isolated context and code validation of its JSON report |
 | 2026-12-13 | `578d7fe` | Milestone 8: Tavily web search, `adverse_media` skill and loader, agent loop reusable by sub-agents (`AgentSpec`, `AgentResult`, tool allow-list) |
 | 2026-12-10 | `d48d0f2` | Milestone 8: sanctions index script, `sanctions_lookup` (fuzzy matching, statuses), `screen_group` tool covering the whole group, system prompt for screening results |
 | 2026-12-07 | `c44545b` | Close milestone 7: LLM failure handling and retry on 429 (`llm.py`), JSONL traces with latency and tokens (`tracing.py`), monitoring dashboard added to milestone 13 |

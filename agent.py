@@ -57,11 +57,18 @@ def get_tool_result(session: Session, name: str, args: dict, functions: dict) ->
         session.confirmed_lei = None
     return return_result, is_error
 
+def get_delegated_tool_result(session: Session, name: str, client, emit: Callable[[Event], None], functions: dict) -> tuple[str, bool]:
+    result = functions[name](session, client, emit)
+    if result.error:
+        return result.error, True
+    return result.content, False
+
 def run_agent(session: Session, user_input: str, client, emit: Callable[[Event], None], ask: Callable[[NeedConfirmation], str| None], spec: AgentSpec | None = None) -> AgentResult:
     if spec is None:
         spec = AgentSpec(TOOL_SCHEMAS, TOOL_FUNCTIONS, config.max_turns)
     allowed = {schema["function"]["name"] for schema in spec.schemas}
     max_turns = spec.max_turns
+    raw_emit = emit
     emit = with_trace(emit, session)
     session.messages.append({"role": "user", "content": user_input})
 
@@ -97,6 +104,10 @@ def run_agent(session: Session, user_input: str, client, emit: Callable[[Event],
                     tool_call = ToolCall(name=name, arguments=args)
                     emit(tool_call)
                     (return_result, is_error) = error_missing_lei(tool_call.name)
+                elif name in spec.delegates:
+                    tool_call = ToolCall(name=name, arguments={})
+                    emit(tool_call)
+                    (return_result, is_error) = get_delegated_tool_result(session, name, client, raw_emit, spec.functions)
                 else:
                     args = json.loads(call.function.arguments)
                     if name in TOOL_WITH_CONFIRMED_LEI:

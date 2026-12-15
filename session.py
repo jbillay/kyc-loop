@@ -10,3 +10,4 @@ class Session:
     messages: list = field(default_factory=list)
     candidates: list[CandidateEntity] = field(default_factory=list)
     confirmed_lei: str | None = None
+    agent: str = "main"

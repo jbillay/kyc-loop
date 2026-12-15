@@ -1,3 +1,4 @@
+from events import ToolResult
 from session import Session
 from models import SessionMessage, AgentSpec, AgentResult
 from tools.tavily_search import web_search
@@ -6,11 +7,11 @@ from subagent import build_sub_session
 from agent import run_agent
 import json
 
-TOOL_FUNCTIONS = {
+WEB_TOOL_FUNCTIONS = {
     "web_search": web_search
 }
 
-TOOL_SCHEMAS = [
+WEB_TOOL_SCHEMAS = [
     {
         "type": "function",
         "function": {
@@ -39,10 +40,19 @@ TOOL_SCHEMAS = [
 ]
 
 adverse_media_spec = AgentSpec(
-    schemas = TOOL_SCHEMAS,
-    functions = TOOL_FUNCTIONS,
+    schemas = WEB_TOOL_SCHEMAS,
+    functions = WEB_TOOL_FUNCTIONS,
     max_turns = 7
 )
+
+def collect_urls(emit, found_urls: set[str]):
+    def emit_and_collect(event):
+        if isinstance(event, ToolResult) and not event.is_error:
+            data = json.loads(event.result)
+            for article in data["articles"]:
+                found_urls.add(article["url"])
+        emit(event)
+    return emit_and_collect
 
 def build_user_message(parent: Session) -> SessionMessage:
     message = None
@@ -61,14 +71,20 @@ def run_adverse_media(parent: Session, client, emit) -> AgentResult:
         agent_session_message = build_user_message(parent)
         if agent_session_message.error:
             return AgentResult(content=None, error="Confirmed LEI not found")
-        agent_session = build_sub_session(parent, agent_prompt)
+        agent_session = build_sub_session(parent, agent_prompt, "adverse_media")
     except Exception as e:
         return AgentResult(content=None, error=str(e))
-    result = run_agent(agent_session, agent_session_message.message, client, emit, lambda need: None, adverse_media_spec)
-    if not result.error:
-        return validate_report(result.content)
-    else:
+    found_urls = set()
+    result = run_agent(agent_session, agent_session_message.message, client, collect_urls(emit, found_urls), lambda need: None, adverse_media_spec)
+    if result.error:
         return result
+    checked = validate_report(result.content)
+    if checked.error:
+        return checked
+    unknown = find_unknown_urls(json.loads(checked.content), found_urls)
+    if unknown:
+        return AgentResult(content=None, error=f"Unknown URLs cited: {unknown}")
+    return checked
 
 def validate_report(content: str) -> AgentResult:
     text = content.strip().removeprefix("```json").removesuffix("```").strip()
@@ -83,3 +99,11 @@ def validate_report(content: str) -> AgentResult:
             return AgentResult(content=None, error="Unknowed status")
     else:
         return AgentResult(content=None, error="Format not accepted")
+
+def find_unknown_urls(report: dict, found_urls: set[str]) -> list[str]:
+    unknown = []
+    for finding in report.get("findings", []):
+        for source in finding.get("sources", []):
+            if source.get("url") not in found_urls:
+                unknown.append(source.get("url"))
+    return unknown

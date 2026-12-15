@@ -49,6 +49,7 @@ Toutes les données d'entraînement sont **fictives ou publiques**. Aucune donn�
 - **Docker** en local, puis un seul déploiement simple au jalon 14.
 - Tant que le palier gratuit est utilisé : uniquement des données fictives ou publiques envoyées au modèle.
 - Clés dans `.env`, jamais commitées (`.gitignore` dès le départ).
+- **Nommage des fichiers** : le nom d'un fichier doit correspondre à ce qu'il contient réellement dans le code (un fichier de configuration d'agents s'appelle `agent_specs.py`, pas `orchestrator.py`). Un nom qui promet un rôle que le fichier n'a pas est un défaut : renommer le fichier, ses tests (`test_<nom>.py`) et ses imports.
 - Pas de framework d'agents. La boucle d'agent et le cœur du RAG (découpage, recherche, citations) sont écrits à la main. Les bibliothèques d'infrastructure et les SDK de protocoles sont autorisés (MCP, A2A, OpenTelemetry, base vectorielle si justifiée).
 - Fichiers JSON jusqu'au jalon 11, puis **SQLite** au jalon 12 pour les dossiers et l'audit.
 
@@ -79,7 +80,7 @@ Toutes les données d'entraînement sont **fictives ou publiques**. Aucune donn�
 ### Sous-agents et skills (jalon 8)
 - **Un sous-agent = la même boucle d'agent** relancée avec son propre `messages`, son propre prompt système, une liste d'outils restreinte et son propre `max_turns`. Aucun framework : c'est `run_agent` réutilisé.
 - L'orchestrateur ne voit que des **outils de délégation** (ex. `sanctions_check`, `adverse_media`, `risk_assessment`, `memory`, `report`). Il appelle un sous-agent comme un outil et reçoit son résultat final (texte ou JSON) dans un message `tool`.
-- **Skills spécialisées** : un dossier `skills/<nom>/SKILL.md` par sous-agent, avec un en-tête (`name`, `description`) puis les consignes (rôle, procédure, format de sortie attendu, sources à citer). `skills.py` expose `load_skill(nom)` qui renvoie le texte utilisé comme prompt système du sous-agent. Parsing de l'en-tête à la main, sans dépendance.
+- **Skills spécialisées** : un dossier `skills/<nom>/SKILL.md` par sous-agent, avec un en-tête (`name`, `description`) puis les consignes (rôle, procédure, format de sortie attendu, sources à citer). `skill_loader.py` expose `load_skill(nom)` qui renvoie le texte utilisé comme prompt système du sous-agent. Parsing de l'en-tête à la main, sans dépendance.
 - Les fonctions Python déterministes (`risk_score`, `memory_store`, `report_writer`, lecture de la liste de sanctions) **restent des outils Python** appelés par les sous-agents : le sous-agent apporte le jugement et l'enchaînement des appels, jamais le calcul. Au début du jalon 8, on tranche ensemble quels outils méritent vraiment un sous-agent (le score de risque doit rester déterministe).
 - **Garde-fous hérités** : le sous-agent reçoit `confirmed_lei` de la session parente, ne peut jamais appeler `ask_user_confirmation`, et ses événements portent un champ `agent` pour que la CLI et l'UI voient qui agit.
 - **Coût** : chaque sous-agent multiplie les appels LLM, donc le quota du palier gratuit. Prévoir un `max_turns` par sous-agent et un budget global d'appels.
@@ -104,8 +105,11 @@ kyc-agent/
 ├── session.py           # état d'une enquête : messages, confirmed_lei, file d'attente HITL
 ├── config.py            # modèle, max_turns, chemins
 ├── models.py            # dataclasses métier (candidats, fiche d'entité, hiérarchie)
-├── subagent.py          # lancement d'un sous-agent (jalon 8)
-├── skills.py            # chargement des skills (jalon 8)
+├── agent_specs.py       # AgentSpec de l'agent principal : outils, délégations, max_turns (jalon 8)
+├── subagent.py          # construction de la session isolée d'un sous-agent (jalon 8)
+├── subagents/           # un module par sous-agent : spec, lancement, validation de la réponse (jalon 8)
+│   └── adverse_media.py
+├── skill_loader.py      # chargement des skills : load_skill (jalon 8)
 ├── tracing.py           # traces JSONL (jalon 7)
 ├── llm.py               # appel LLM : retry, erreurs, mesure des tokens (jalon 7)
 ├── rag/                 # découpage, embeddings, recherche, citations (jalon 9)
@@ -122,8 +126,9 @@ kyc-agent/
 │   ├── gleif_client.py  # client HTTP GLEIF (budget d'appels, 429)
 │   ├── gleif_search.py
 │   ├── gleif_details.py
-│   ├── web_search.py
+│   ├── tavily_search.py # web_search (Tavily)
 │   ├── sanctions_lookup.py
+│   ├── group_screening.py  # screen_group : sanctions sur tout le groupe
 │   ├── risk_score.py
 │   ├── memory_store.py
 │   └── report_writer.py
@@ -132,8 +137,9 @@ kyc-agent/
 │   ├── adverse_media/SKILL.md
 │   ├── risk/SKILL.md
 │   └── report/SKILL.md
+├── scripts/             # outils hors agent (ex. build_sanctions_index.py)
 ├── data/
-│   ├── sanctions_list.json   # noms fictifs
+│   ├── sanctions_index.json  # index construit depuis un export public, jamais commité
 │   ├── investigations.json
 │   └── corpus/               # politique KYC fictive et documents publics, en anglais (jalon 9)
 ├── tests/               # tests unitaires pytest (fixtures GLEIF dans tests/fixtures/)
@@ -167,7 +173,7 @@ Chaque jalon = un objectif d'apprentissage + un critère de réussite. Ne passe 
 5. **GLEIF + HITL en CLI.** Apprendre : requêtes HTTP, gestion d'erreurs réseau, `try/except`, pause de boucle avec `input()`, garde-fou « pas d'enquête avant confirmation ». *Critère : choix d'une entité parmi plusieurs candidats, et tentative de contournement refusée.*
 6. **Cadrage métier** (`docs/`). Séance de simulation : le coach joue un responsable conformité au besoin flou. Produire 1 à 2 pages : énoncé du problème, parcours actuel et cible, irritants, matrice des contrôles, KPI. Apprendre : transformer un besoin ambigu en résultats mesurables. *Critère : chaque KPI a une méthode de mesure, chaque contrôle un emplacement prévu dans le code et un test.*
 7. **Observabilité et fiabilité LLM** (`tracing.py`, `llm.py`). Traces JSONL : version du prompt, modèle, tokens, latence, décisions de l'agent, erreurs. Gestion des `429` et des pannes LLM (retry avec attente). Apprendre : instrumentation, séparation appel LLM / boucle. *Critère : une enquête se reconstitue depuis sa trace ; une panne LLM simulée ne fait pas planter l'agent.*
-8. **Sous-agents et processus complet**. Outils d'enquête : `sanctions_lookup`, `risk_score`, `memory_store`, `web_search`, `report_writer`. Chacun est exposé à l'orchestrateur comme un **sous-agent** (voir « Sous-agents et skills ») qui charge une **skill spécialisée** depuis `skills/` et utilise ses propres outils Python. Procéder en deux temps : d'abord les cinq outils Python seuls (testés avec pytest), puis le mécanisme de sous-agent (`subagent.py`, `skills.py`) en commençant par un seul (`sanctions`) avant de généraliser. Apprendre : réutilisation de la boucle d'agent, isolation du contexte (`messages` par sous-agent), prompts spécialisés et format de sortie imposé, appels parallèles, outils lents vs rapides, erreurs d'outil et de sous-agent renvoyées au modèle, rate limits (429), budget d'appels cumulé, persistance JSON, `max_turns` par agent, mémoire et gestion du contexte (compaction), décision humaine (valider, rejeter, escalader) comme second point HITL, avec les validations par niveau de risque définies dans `docs/business_framing.md`. *Critère : rapport Markdown complet avec sources, y compris quand un outil ou un sous-agent échoue volontairement ; le garde-fou « pas d'enquête avant confirmation » tient aussi pour les sous-agents ; la décision humaine est enregistrée.*
+8. **Sous-agents et processus complet**. Outils d'enquête : `sanctions_lookup`, `risk_score`, `memory_store`, `web_search`, `report_writer`. Chacun est exposé à l'orchestrateur comme un **sous-agent** (voir « Sous-agents et skills ») qui charge une **skill spécialisée** depuis `skills/` et utilise ses propres outils Python. Procéder en deux temps : d'abord les cinq outils Python seuls (testés avec pytest), puis le mécanisme de sous-agent (`subagent.py`, `subagents/`, `skill_loader.py`) en commençant par un seul (`sanctions`) avant de généraliser. Apprendre : réutilisation de la boucle d'agent, isolation du contexte (`messages` par sous-agent), prompts spécialisés et format de sortie imposé, appels parallèles, outils lents vs rapides, erreurs d'outil et de sous-agent renvoyées au modèle, rate limits (429), budget d'appels cumulé, persistance JSON, `max_turns` par agent, mémoire et gestion du contexte (compaction), décision humaine (valider, rejeter, escalader) comme second point HITL, avec les validations par niveau de risque définies dans `docs/business_framing.md`. *Critère : rapport Markdown complet avec sources, y compris quand un outil ou un sous-agent échoue volontairement ; le garde-fou « pas d'enquête avant confirmation » tient aussi pour les sous-agents ; la décision humaine est enregistrée.*
 9. **Lecture de documents et RAG** (`rag/`). Lecture des documents clients (fictifs) et extraction des données utiles au dossier (société, filiales, dirigeants, bénéficiaires effectifs), avec citation du document source. Corpus en anglais : politique KYC fictive et documents publics. Découpage, embeddings, recherche hybride (mots-clés + vecteurs), citations, le tout en Python à la main, exposé comme outil. Apprendre : récupération sur données structurées et non structurées, similarité cosinus, évaluation de la recherche. Vérifier les quotas d'embeddings et les conditions d'usage des données du palier gratuit. *Critère : sur un jeu de questions, le bon passage est retrouvé au-dessus d'un seuil ; les données extraites d'un document fictif sont exactes et citées ; sans source, l'agent le dit.*
 10. **Evals et CI/CD (GitHub Actions).** Construire une suite d'evals qui mesure la qualité de l'agent, exécutable en local et dans GitHub Actions. Apprendre : différence entre test unitaire et eval ; jeu de cas fictifs (`evals/cases/*.json`) couvrant le cas nominal, l'ambiguïté, « aucun candidat », le contournement du garde-fou, un outil en panne ; **graders déterministes** (garde-fou respecté, séquence d'outils plausible, sources citées dans le rapport, score de risque dans la fourchette attendue, aucun identifiant inventé), puis éventuellement un LLM-as-judge pour la qualité rédactionnelle ; mode **rejeu** (faux LLM ou réponses enregistrées : gratuit et stable) contre mode **live** (vrai modèle : non déterministe, soumis aux quotas) ; métriques et seuils de réussite ; rapport de résultats. Workflow `.github/workflows/` : `pytest` et evals en rejeu à chaque pull request ; evals live planifiées ou lancées à la main, avec `GOOGLE_API_KEY` en secret GitHub (jamais dans les logs) ; cache pip, timeout, publication du rapport en artefact. Métriques à couvrir : exactitude (jeu de référence), ancrage (la source soutient-elle l'affirmation ?), hallucination, complétion de tâche, latence et coût (tirés des traces du jalon 7), qualité de la recherche RAG. *Critère : `python -m evals.run` produit un rapport et un code de sortie non nul sous le seuil ; une pull request qui casse le garde-fou ou dégrade un score fait échouer le workflow.*
 11. **Sécurité** (`security/`, `docs/`). Modèle de menaces, prompt injection via le web et les documents (contenu non fiable), PII (masquage dans les traces), rôles et contrôle d'accès, fuite de données. Apprendre : les défenses dans le code plutôt que dans le prompt. *Critère : une suite de cas d'attaque tourne en CI avec les evals et passe.*

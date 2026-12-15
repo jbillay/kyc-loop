@@ -2,6 +2,7 @@ from openai import OpenAI
 import config
 import time
 from session import Session
+from agent_specs import main_agent_spec
 from agent import run_agent
 from events import Event, NeedConfirmation, Report, ToolCall, ToolResult, Error
 
@@ -65,5 +66,5 @@ if __name__ == "__main__":
             break
         monitoring = AgentMonitoring()
         monitoring.start_timer()
-        run_agent(session, user_input, client, monitoring.emit, ask_user_for_lei)
+        run_agent(session, user_input, client, monitoring.emit, ask_user_for_lei, spec=main_agent_spec)
         monitoring.summary()

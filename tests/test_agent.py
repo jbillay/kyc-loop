@@ -1,5 +1,5 @@
 import json
-from models import AgentSpec, CandidateEntity, SearchResult
+from models import AgentSpec, CandidateEntity, SearchResult, AgentResult
 from session import Session
 from agent import run_agent
 from events import Report, ToolResult, Error
@@ -250,3 +250,78 @@ def test_tool_outside_spec_is_refused():
     assert events[1].is_error
     assert "not allowed" in events[1].result
     assert result.content == "done"           # the loop carried on
+
+def test_delegate_tool_receives_the_session_context():
+    calls = []
+
+    def fake_delegate(parent, client, emit):
+        calls.append((parent, client))
+        return AgentResult(content="sub-agent answer")
+
+    spec = AgentSpec(
+        schemas=[{"type": "function", "function": {"name": "adverse_media"}}],
+        functions={"adverse_media": fake_delegate},
+        max_turns=3,
+        delegates={"adverse_media"},
+    )
+    session = Session(confirmed_lei="TEST0000000000000002")
+    llm = FakeLLM([
+        llm_response(tool_calls=[tool_call("1", "adverse_media", {})]),
+        llm_response(content="done"),
+    ])
+
+    run_agent(session, "go", llm, lambda event: None, lambda need: None, spec=spec)
+
+    assert calls == [(session, llm)]
+    assert tool_messages(session)[0]["content"] == "sub-agent answer"
+
+def test_delegate_error_is_returned_to_the_model():
+    calls = []
+    
+    def fake_delegate(parent, client, emit):
+        calls.append((parent, client))
+        return AgentResult(content=None, error="sub-agent failed")
+
+    spec = AgentSpec(
+        schemas=[{"type": "function", "function": {"name": "adverse_media"}}],
+        functions={"adverse_media": fake_delegate},
+        max_turns=3,
+        delegates={"adverse_media"},
+    )
+    session = Session(confirmed_lei="TEST0000000000000002")
+    llm = FakeLLM([
+        llm_response(tool_calls=[tool_call("1", "adverse_media", {})]),
+        llm_response(content="done"),
+    ])
+
+    result = run_agent(session, "go", llm, lambda event: None, lambda need: None, spec=spec)
+
+    assert calls == [(session, llm)]
+    assert tool_messages(session)[0]["content"] == "sub-agent failed"
+    assert result.content == "done"
+
+def test_delegate_error_lei_missing():
+    calls = []
+    
+    def fake_delegate(parent, client, emit):
+        calls.append((parent, client))
+        return AgentResult(content="sub-agent answer")
+
+
+    spec = AgentSpec(
+        schemas=[{"type": "function", "function": {"name": "adverse_media"}}],
+        functions={"adverse_media": fake_delegate},
+        max_turns=3,
+        delegates={"adverse_media"},
+    )
+    session = Session()
+    llm = FakeLLM([
+        llm_response(tool_calls=[tool_call("1", "adverse_media", {})]),
+        llm_response(content="done"),
+    ])
+
+    result = run_agent(session, "go", llm, lambda event: None, lambda need: None, spec=spec)
+
+    assert calls == []
+    assert "confirmed LEI" in tool_messages(session)[0]["content"]
+    assert result.content == "done"
