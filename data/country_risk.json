@@ -1,0 +1,7 @@
+{
+  "source": "FATF black and grey lists",
+  "list_date": "2026-10-30",
+  "black": ["KP", "IR", "MM"],
+  "grey": ["AO", "BO", "BA", "CM", "HT", "IQ", "KE", "KW", "LA", "LB", "NP", "PG", "SS", "SY", "VE", "VN", "VG", "YE"],
+  "scores": {"black": 100, "grey": 70, "other": 0, "unknown": 50}
+}

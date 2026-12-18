@@ -1,0 +1,13 @@
+{
+  "source": "docs/risk_model.md, legal form table (GLEIF entity.category)",
+  "verified_on": "2026-12-17",
+  "scores": {
+    "GENERAL": 0,
+    "INTERNATIONAL_ORGANIZATION": 20,
+    "RESIDENT_GOVERNMENT_ENTITY": 20,
+    "BRANCH": 40,
+    "SOLE_PROPRIETOR": 50,
+    "FUND": 60
+  },
+  "unknown": 50
+}

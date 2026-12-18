@@ -37,7 +37,7 @@ python -m pytest
 
 ## Progress
 
-Last updated: 2026-12-15
+Last updated: 2026-12-18
 
 | # | Milestone | Done when | Status |
 |---|-----------|-----------|--------|
@@ -65,7 +65,8 @@ Last updated: 2026-12-15
 - [x] `screen_group` tool: the code screens the confirmed entity, its parents and subsidiaries; `partial` when the group structure is incomplete; GLEIF failure gives `failed` (tested)
 - [x] Live run: the whole group is screened and reported
 - [x] Risk model defined with the project owner ([document](docs/risk_model.md)): triggers force High, weighted score, missing mandatory signal gives `not_computable`
-- [ ] `risk_score` (small pure functions per criterion, tables in a data file)
+- [x] Risk calculation (`tools/risk_score.py`): one pure function per criterion, weighted score, level, triggers, partial and failed sources; tables and weights in `data/*.json` (tested)
+- [ ] `risk_score` agent tool: assembly reading its inputs from the session, justification, schema and registration
 - [ ] `memory_store`
 - [x] `web_search` function (Tavily): failures give a `failed` status, never an empty success (tested)
 - [x] `adverse_media` skill and `load_skill` (`skill_loader.py`): a skill without a valid header is rejected (tested)
@@ -123,7 +124,7 @@ Last updated: 2026-12-15
 
 ### Tests
 
-113 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces, sanctions lookup and group screening, web search, skill loading, sub-agent context, report and URL validation, delegation, agent specs, per-agent tracing.
+187 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces, sanctions lookup and group screening, web search, skill loading, sub-agent context, report and URL validation, delegation, agent specs, per-agent tracing, risk criteria, weighted score, triggers and source coverage.
 
 Deferred items are tracked in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
 
@@ -133,7 +134,8 @@ Newest first. Every commit adds a line here.
 
 | Date | Commit | Summary |
 |------|--------|---------|
-| 2026-12-15 | this commit | Milestone 8: risk model defined (`docs/risk_model.md`: triggers, weighted score, FATF country table, `not_computable`), file naming rule and risk model reference in `CLAUDE.md` |
+| 2026-12-18 | this commit | Milestone 8: risk calculation as pure tested functions (criteria, weighted score, triggers, `partial` / `failed` sources), risk tables and weights in `data/`, GLEIF categories and exception reasons verified in `docs/risk_model.md` |
+| 2026-12-15 | `09ea85a` | Milestone 8: risk model defined (`docs/risk_model.md`: triggers, weighted score, FATF country table, `not_computable`), file naming rule and risk model reference in `CLAUDE.md` |
 | 2026-12-15 | `15dacf1` | Milestone 8: URL check on the sub-agent answer, delegation tool in the agent loop (`AgentSpec.delegates`), `agent_specs.py` with the main agent spec, system prompt for adverse media, per-agent tracing (no double write, `agent` field on trace lines), first full run with a sub-agent |
 | 2026-12-14 | `12632c5` | Milestone 8: first sub-agent (`adverse_media`) with isolated context and code validation of its JSON report |
 | 2026-12-13 | `578d7fe` | Milestone 8: Tavily web search, `adverse_media` skill and loader, agent loop reusable by sub-agents (`AgentSpec`, `AgentResult`, tool allow-list) |

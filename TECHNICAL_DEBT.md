@@ -126,8 +126,11 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 |------|------|
 | M | Country risk uses the FATF lists only (offshore and tax centres not covered unless listed); the file carries the list date and must be refreshed |
 | M | Legal form scored by entity category, not by ISO 20275 code: trusts and foundations hide inside `GENERAL` (code table is v2) |
-| M | Entity categories and parent exception reasons other than the observed ones come from the GLEIF standard: check against the documentation |
+| L | Notes of five parent exception reasons (`NO_LEI`, `CONSENT_NOT_OBTAINED`, `BINDING_LEGAL_COMMITMENTS`, `DETRIMENT_NOT_EXCLUDED`, `DISCOLSURE_DETRIMENTAL`) come from the meaning of the codes: confirm against the GLEIF reporting-exception rules (lists checked on the GLEIF API on 2026-12-17) |
+| L | GLEIF spells `DISCOLSURE_DETRIMENTAL` with a typo: the data file keeps that spelling; if GLEIF fixes it, the value will fall back to "reason not in the table" (50 + warning) |
 | M | Weights, thresholds and notes are first values: calibrate on real cases and evals |
+| M | `media_score` does not read the report `status`: the assembly handles `failed` (`not_computable`) and `partial` (level raised by one) |
+| L | `age_score` counts whole calendar months (`diff_month` ignores the day): up to one month of error, acceptable for the 1, 3 and 10 year brackets |
 | L | No PEP or beneficial owner criterion (GLEIF gives no natural persons) |
 
 ## Repo

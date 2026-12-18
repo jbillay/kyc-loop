@@ -1,0 +1,10 @@
+{
+  "source": "docs/risk_model.md, adverse media matrix",
+  "scores": {
+    "high":   {"confirmed": 100, "unconfirmed": 50},
+    "medium": {"confirmed": 60,  "unconfirmed": 30},
+    "low":    {"confirmed": 25,  "unconfirmed": 10}
+  },
+  "no_findings": 0,
+  "unknown_severity": "medium"
+}

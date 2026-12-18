@@ -1,0 +1,13 @@
+{
+    "weights": {
+        "country": 35,
+        "media": 25,
+        "legal_form": 15,
+        "complexity": 15,
+        "age": 10
+    },
+    "levels": {
+        "medium": 35,
+        "high": 65
+    }
+}

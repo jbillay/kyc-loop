@@ -1,0 +1,23 @@
+{
+    "source": "docs/risk_model.md, complexity",
+    "verified_on": "2026-12-17",
+    "exception_scores": {
+        "NO_KNOWN_PERSON": 20,
+        "NON_CONSOLIDATING": 20,
+        "NATURAL_PERSONS": 60,
+        "NO_LEI": 50,
+        "NON_PUBLIC": 80,
+        "LEGAL_OBSTACLES": 80,
+        "CONSENT_NOT_OBTAINED": 80,
+        "BINDING_LEGAL_COMMITMENTS": 80,
+        "DETRIMENT_NOT_EXCLUDED": 80,
+        "DISCOLSURE_DETRIMENTAL": 80
+    },
+    "known_parent": 0,
+    "unknown": 50,
+    "group_size": {
+        "threshold": 25,
+        "small": 0,
+        "large": 60
+    }
+}

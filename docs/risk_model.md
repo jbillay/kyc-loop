@@ -63,6 +63,8 @@ No finding with status `completed`: 0. Defensive reading of the sub-agent answer
 | FUND | 60 |
 | Missing or unknown | 50 + warning |
 
+Categories checked on the GLEIF API on 2026-12-17: `entity.category` has exactly these six values (the API rejects any other filter value).
+
 ### Complexity (highest of the two notes)
 
 Ownership opacity, on the direct and the ultimate parent (highest note):
@@ -72,10 +74,15 @@ Ownership opacity, on the direct and the ultimate parent (highest note):
 | Known parent, no exception | 0 |
 | `NO_KNOWN_PERSON`, `NON_CONSOLIDATING` | 20 |
 | `NATURAL_PERSONS` | 60 |
-| Non-disclosure reason (for example `NON_PUBLIC`, `LEGAL_OBSTACLES`) | 80 |
-| Other reason or failed parent lookup | 50 + warning |
+| `NO_LEI` (the parent exists but has no LEI) | 50 |
+| Non-disclosure reason: `NON_PUBLIC`, `LEGAL_OBSTACLES`, `CONSENT_NOT_OBTAINED`, `BINDING_LEGAL_COMMITMENTS`, `DETRIMENT_NOT_EXCLUDED`, `DISCOLSURE_DETRIMENTAL` | 80 |
+| Reason not in this table, failed parent lookup, or no parent and no declared exception | 50 + warning |
 
-Group size: `direct_children_total` up to 25 gives 0, above 25 gives 60 (threshold in `config.py`).
+Reading a parent link (`ParentLink`), in this order: a failed lookup (`failed_lookups`) comes first and gives 50 + warning, whatever else the link holds; then a declared exception gives the note of its reason; then a known parent gives 0; a link with nothing at all gives 50 + warning. Not knowing anything never counts as 0 (decided on 2026-12-17).
+
+Reasons checked on the GLEIF API on 2026-12-17 (field definitions of the direct and the ultimate parent exception reason, identical lists): exactly ten values, all in the table above. Note that GLEIF spells one of them `DISCOLSURE_DETRIMENTAL` (typo kept by the API): the data file must use that spelling. The notes of the five values that were not in the first version (`NO_LEI`, `CONSENT_NOT_OBTAINED`, `BINDING_LEGAL_COMMITMENTS`, `DETRIMENT_NOT_EXCLUDED`, `DISCOLSURE_DETRIMENTAL`) were decided on 2026-12-17 from the meaning of the codes.
+
+Group size: `direct_children_total` up to 25 gives 0, above 25 gives 60 (threshold and notes in `data/complexity_risk.json`).
 
 ### Age (creation date, reference date passed as a parameter)
 
@@ -91,5 +98,5 @@ Group size: `direct_children_total` up to 25 gives 0, above 25 gives 60 (thresho
 
 - Country risk uses the FATF lists only: offshore and tax centres are not covered unless listed.
 - Legal form uses the entity category, not the ISO 20275 code: trusts and foundations hide inside `GENERAL`.
-- Exception reasons other than `NO_KNOWN_PERSON` and `NON_CONSOLIDATING`, and entity categories other than `GENERAL`, come from the GLEIF standard and must be checked against the documentation before coding.
+- Entity categories and parent exception reasons were checked on the GLEIF API on 2026-12-17; the notes of five exception reasons come from the meaning of the codes, not from a GLEIF risk definition.
 - GLEIF gives no natural persons: no PEP or beneficial owner criterion.
