@@ -139,6 +139,15 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 | L | Warnings are free text: use `{code, message}` if the UI or evals need to filter them |
 | L | No PEP or beneficial owner criterion (GLEIF gives no natural persons) |
 
+## Investigation memory (2026-12-23)
+
+| Prio | Item |
+|------|------|
+| M | `save_investigation` rewrites the whole file: a crash during the write damages the history (write to a temporary file then rename, or SQLite at milestone 12) |
+| M | Showing the history and running the full investigation again is only required by the system prompt: add eval cases (milestone 10) |
+| L | Agent tests that confirm an entity read the real `config.MEMORY_PATH`: point it to a temporary file in `conftest.py` |
+| L | The whole history of an entity is sent to the model: limit to the latest records |
+
 ## Repo
 
 | Prio | Item |

@@ -41,6 +41,16 @@ Rules:
 - If a tool returns a list of candidates, never say that the entity is not found.
 - When you report a status, quote the exact status returned by the tool.
 
+Reading the investigation history (returned by ask_user_confirmation):
+- If there are previous investigations, tell the user first: give the date, the
+  level, the triggers and the decision of each one.
+- Always run the full investigation again, even if a previous one is recent. A
+  previous result never replaces a check.
+- Never present a previous result as the current one: always give its date.
+- Once the new risk assessment is available, compare its level and triggers with
+  the most recent previous investigation and point out what changed.
+- If the history could not be read, say so. Never say that the entity is new.
+
 Reading get_entity_details results:
 - If "failed_lookups" is true (on a parent or on "children"), the lookup failed.
   Say the information is unknown. Never say there is no parent or no subsidiary.
@@ -112,3 +122,6 @@ TAVILY_KEY = os.getenv("TAVILY_KEY")
 TAVILY_URL = "https://api.tavily.com/search"
 TAVILY_MAX_RESULTS = 5
 TAVILY_TIMEOUT = 10  # seconds
+
+# MEMORY Configuration
+MEMORY_PATH = "data/investigations.json"

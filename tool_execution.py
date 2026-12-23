@@ -1,9 +1,12 @@
 import json
 from dataclasses import asdict, is_dataclass
+from pathlib import Path
+import config
 from models import EntityDetails, GroupScreeningResult, RiskAssessment, SearchResult
 from collections.abc import Callable
 from session import Session
 from events import NeedConfirmation, Event
+from tools.memory_store import describe_history
 
 def _default(obj):
     if is_dataclass(obj):
@@ -25,7 +28,8 @@ def confirm_entity(session: Session, ask: Callable[[NeedConfirmation], str| None
         returned_lei = ask(NeedConfirmation(candidates=session.candidates))
         if returned_lei and returned_lei in existing_leis:
             session.set_confirmed_lei(returned_lei)
-            return_result = f"User confirmed LEI: {returned_lei}"
+            history = describe_history(returned_lei, Path(config.MEMORY_PATH))
+            return_result = f"User confirmed LEI: {returned_lei}\nPrevious investigations:\n{history}"
         elif returned_lei:
             session.set_confirmed_lei(None)
             return_result = "User did not confirm a valid LEI. Ask the user to select a LEI from the provided candidates."

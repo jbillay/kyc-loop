@@ -1,7 +1,9 @@
-from models import ChildrenLinks, GroupScreeningResult, ParentLink
+import config
+from models import CandidateEntity, ChildrenLinks, GroupScreeningResult, InvestigationRecord, ParentLink
 from session import Session
 from tests.helpers import make_complete_session, make_details
-from tool_execution import get_tool_result
+from tool_execution import confirm_entity, get_tool_result
+from tools.memory_store import save_investigation
 from tools.risk_score import risk_score
 
 def test_each_session_has_its_own_run_id():
@@ -86,3 +88,36 @@ def test_new_screening_clears_the_previous_risk():
 
     assert session.screening == new_screening
     assert session.risk is None
+
+def test_confirmation_shows_previous_investigations(tmp_path, monkeypatch):
+    path = tmp_path / "investigations.json"
+    monkeypatch.setattr(config, "MEMORY_PATH", str(path))
+    lei = "TEST0000000000000002"
+    save_investigation(InvestigationRecord(
+        lei=lei, legal_name="Test Ltd", date="2026-09-20",
+        level="High", score=70.0, triggers=["T2"], missing=[],
+    ), path)
+    candidate = CandidateEntity(lei=lei, legal_name="Test Ltd", country="DE",
+                                city="Hamburg", status="ACTIVE", lei_status="ISSUED")
+    session = Session(candidates=[candidate])
+
+    (text, is_error) = confirm_entity(session, lambda need: lei)
+
+    assert is_error is False
+    assert f"User confirmed LEI: {lei}" in text
+    assert "2026-09-20: level High" in text
+
+def test_confirmation_survives_a_damaged_history(tmp_path, monkeypatch):
+    path = tmp_path / "investigations.json"
+    path.write_text('[{"lei": "TEST00', encoding="utf-8")
+    monkeypatch.setattr(config, "MEMORY_PATH", str(path))
+    lei = "TEST0000000000000002"
+    candidate = CandidateEntity(lei=lei, legal_name="Test Ltd", country="DE",
+                                city="Hamburg", status="ACTIVE", lei_status="ISSUED")
+    session = Session(candidates=[candidate])
+
+    (text, is_error) = confirm_entity(session, lambda need: lei)
+
+    assert is_error is False
+    assert session.confirmed_lei == lei
+    assert "could not be read" in text

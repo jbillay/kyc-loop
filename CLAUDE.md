@@ -72,7 +72,7 @@ Toutes les données d'entraînement sont **fictives ou publiques**. Aucune donn�
 | `web_search` | Actualités et informations sur l'entité (Tavily ou Serper). | Oui |
 | `sanctions_lookup` | Vérifie un nom / LEI contre une liste. Au début : JSON local fictif. Plus tard : source publique (OFAC). | Local puis oui |
 | `risk_score` | Score déterministe : déclencheurs puis score pondéré (pays, forme juridique, médias, complexité, ancienneté) avec justification. Modèle défini dans `docs/risk_model.md`. | Non |
-| `memory_store` | Lit/écrit `data/investigations.json` (entités déjà investiguées, date, résultat). | Non |
+| `memory_store` | Lit/écrit `data/investigations.json` (entités déjà investiguées, date, résultat). Appelé par le code, pas par le modèle : lecture à la confirmation de l'entité, enregistrement après la décision humaine. L'enquête complète est toujours refaite. | Non |
 | `report_writer` | Génère le rapport Markdown final dans `reports/`. | Non |
 
 `tools/__init__.py` expose deux choses : la liste des schémas JSON donnés au modèle, et un dictionnaire `nom -> fonction` (pas de gros `if/elif`).

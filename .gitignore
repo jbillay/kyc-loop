@@ -5,3 +5,4 @@ __pycache__/
 *.jsonl
 data/entities.ftm.json
 data/sanctions_index.json
+data/investigations.json

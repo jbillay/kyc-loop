@@ -145,3 +145,14 @@ class RiskAssessment:
     triggers: list[str]
     warnings: list[str]
     missing: list[str]
+
+@dataclass
+class InvestigationRecord:
+    lei: str
+    legal_name: str
+    date: str
+    level: str
+    score: float | None
+    triggers: list[str]
+    missing: list[str]
+    decision: str | None = None

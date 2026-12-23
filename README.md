@@ -70,7 +70,9 @@ Last updated: 2026-12-23
 - [x] Tool results kept in the session (`tool_execution.py`), an outdated risk assessment is cleared when a source or the entity changes (tested)
 - [x] An adverse media report without a list of findings is rejected (tested)
 - [x] Live run on a public case: the four investigation tools called in order, level and score quoted exactly
-- [ ] `memory_store`
+- [x] `memory_store` storage: past investigations saved and read back per LEI, older records kept (`data/investigations.json`, kept out of git) (tested)
+- [x] Investigation history given to the model by code when the entity is confirmed, never left to the model; an unreadable history is reported and does not block the investigation (tested)
+- [ ] Save the finished investigation (by code, after the human decision)
 - [x] `web_search` function (Tavily): failures give a `failed` status, never an empty success (tested)
 - [x] `adverse_media` skill and `load_skill` (`skill_loader.py`): a skill without a valid header is rejected (tested)
 - [x] Reusable agent loop: `AgentSpec` (tools, functions, turn limit), tools outside the spec are refused by code, every run returns an `AgentResult` (tested)
@@ -127,7 +129,7 @@ Last updated: 2026-12-23
 
 ### Tests
 
-227 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces, sanctions lookup and group screening, web search, skill loading, sub-agent context, report and URL validation, delegation, agent specs, per-agent tracing, risk criteria, weighted score, triggers and source coverage, risk assessment and its tool, session state.
+237 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces, sanctions lookup and group screening, web search, skill loading, sub-agent context, report and URL validation, delegation, agent specs, per-agent tracing, risk criteria, weighted score, triggers and source coverage, risk assessment and its tool, session state, investigation history.
 
 Deferred items are tracked in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
 
@@ -137,7 +139,8 @@ Newest first. Every commit adds a line here.
 
 | Date | Commit | Summary |
 |------|--------|---------|
-| 2026-12-23 | this commit | Milestone 8: `risk_score` agent tool (`compute_risk`, schema, system prompt step and reading rules), investigation results stored in the session, `tool_execution.py` extracted from `agent.py`, stricter adverse media validation, first full run with a risk assessment |
+| 2026-12-23 | this commit | Milestone 8: `memory_store` (save, read and format past investigations), history shown when the entity is confirmed, damaged history reported, system prompt rules for the history |
+| 2026-12-23 | `4e253fd` | Milestone 8: `risk_score` agent tool (`compute_risk`, schema, system prompt step and reading rules), investigation results stored in the session, `tool_execution.py` extracted from `agent.py`, stricter adverse media validation, first full run with a risk assessment |
 | 2026-12-18 | `ce3bbad` | Milestone 8: risk calculation as pure tested functions (criteria, weighted score, triggers, `partial` / `failed` sources), risk tables and weights in `data/`, GLEIF categories and exception reasons verified in `docs/risk_model.md` |
 | 2026-12-15 | `09ea85a` | Milestone 8: risk model defined (`docs/risk_model.md`: triggers, weighted score, FATF country table, `not_computable`), file naming rule and risk model reference in `CLAUDE.md` |
 | 2026-12-15 | `15dacf1` | Milestone 8: URL check on the sub-agent answer, delegation tool in the agent loop (`AgentSpec.delegates`), `agent_specs.py` with the main agent spec, system prompt for adverse media, per-agent tracing (no double write, `agent` field on trace lines), first full run with a sub-agent |
