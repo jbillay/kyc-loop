@@ -2,10 +2,11 @@ import json
 from models import AgentSpec, CandidateEntity, SearchResult, AgentResult
 from session import Session
 from agent import run_agent
-from events import Report, ToolResult, Error
+from events import Report, ToolCall, ToolResult, Error
 from tools import TOOL_FUNCTIONS
-from tests.helpers import FakeLLM, llm_response, tool_call, tool_messages
+from tests.helpers import FakeLLM, llm_response, make_complete_session, tool_call, tool_messages
 from tools.gleif_client import GleifError
+from tools.risk_score import risk_score
 
 fake_candidate = CandidateEntity(lei="12345678901234567890", legal_name="Fake Entity", country="US", city="New York", status="ACTIVE", lei_status="ISSUED")
 
@@ -325,3 +326,23 @@ def test_delegate_error_lei_missing():
     assert calls == []
     assert "confirmed LEI" in tool_messages(session)[0]["content"]
     assert result.content == "done"
+
+def test_risk_score_receives_the_session_but_does_not_trace_it():
+    session = make_complete_session()
+    session.confirmed_lei = "TEST0000000000000002"
+    spec = AgentSpec(
+        schemas=[{"type": "function", "function": {"name": "risk_score"}}],
+        functions={"risk_score": risk_score},
+        max_turns=3,
+    )
+    llm = FakeLLM([
+        llm_response(tool_calls=[tool_call("1", "risk_score", {})]),
+        llm_response(content="done"),
+    ])
+    events = []
+
+    run_agent(session, "go", llm, events.append, lambda need: None, spec=spec)
+
+    calls = [event for event in events if isinstance(event, ToolCall)]
+    assert calls[0].arguments == {}
+    assert session.risk is not None

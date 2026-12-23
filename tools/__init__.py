@@ -1,15 +1,18 @@
 
+from .risk_score import risk_score
 from .group_screening import screen_group
 from .gleif_details import get_entity_details
 from .gleif_search import gleif_search_entity
 
 TOOL_WITHOUT_LEI = ["gleif_search_entity", "ask_user_confirmation"]
 TOOL_WITH_CONFIRMED_LEI = ["get_entity_details", "screen_group"]
+TOOL_WITH_SESSION = ["risk_score"]
 
 TOOL_FUNCTIONS = {
     "gleif_search_entity": gleif_search_entity,
     "get_entity_details": get_entity_details,
     "screen_group": screen_group,
+    "risk_score": risk_score,
 }
 
 TOOL_SCHEMAS = [
@@ -61,5 +64,32 @@ TOOL_SCHEMAS = [
                 "required": []
             }
         }
+    },
+        {
+        "type": "function",
+        "function": {
+            "name": "risk_score",
+            "description": (
+                "Computes the risk assessment of the confirmed entity from the results already "
+                "collected during the investigation. "
+                "Call it only after get_entity_details, screen_group and adverse_media have all been "
+                "called, and call it again if one of them is run again. "
+                "Takes no argument. "
+                "Returns a level ('Low', 'Medium', 'High' or 'not_computable'), a weighted score from "
+                "0 to 100, the factors (score and weight per criterion), the triggers that force the "
+                "level to High (T1: entity not active, T2: possible sanctions match, T3: serious "
+                "confirmed adverse media), the warnings and the missing signals. "
+                "A level 'not_computable' means that mandatory information is missing: it does not mean "
+                "low risk or no risk. Triggers can still be present in that case and must be reported. "
+                "The level can be higher than the score suggests, because of a trigger or a partial "
+                "coverage. Never compute or change the level yourself."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": []
+            }
+        }
     }
+
 ]

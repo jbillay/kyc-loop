@@ -9,4 +9,4 @@ def test_main_agent_exposes_adverse_media():
     assert "adverse_media" in spec.delegates
 
 def test_main_agent_does_not_modify_default_tools():
-    assert len(TOOL_SCHEMAS) == 4
+    assert len(TOOL_SCHEMAS) == 5

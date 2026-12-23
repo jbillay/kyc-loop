@@ -105,7 +105,7 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 |------|------|
 | M | Live run: one English search only for a German entity, status still `completed`: measure with evals (milestone 10) |
 | M | Live run: unknown sources rated `medium` instead of `low`: measure with evals |
-| M | Only `status` is validated, not the findings (severity, sources, identity) |
+| M | Only `status` and the presence of a findings list are validated, not the content of the findings (severity, sources, identity) |
 | M | No cumulated LLM / search budget across agents |
 | L | A bare ```` ``` ```` fence without `json` is rejected; typo "Unknowed status" |
 | L | `collect_urls` assumes every successful tool result is a JSON with `articles` (true while `web_search` is the only tool) |
@@ -131,6 +131,12 @@ Priority: **H** = security / correctness risk, **M** = quality, **L** = cosmetic
 | M | Weights, thresholds and notes are first values: calibrate on real cases and evals |
 | M | `media_score` does not read the report `status`: the assembly handles `failed` (`not_computable`) and `partial` (level raised by one) |
 | L | `age_score` counts whole calendar months (`diff_month` ignores the day): up to one month of error, acceptable for the 1, 3 and 10 year brackets |
+| H | Live run (2026-12-23): a subsidiary declaring `NON_CONSOLIDATING` has no parent in GLEIF, so only the subsidiary is screened with `coverage_complete: true` and no warning, although its name points to a group found in the same search: add a warning |
+| M | Unknown country, legal form and creation date still give Low (30): decide on a minimum level when too much data is missing |
+| M | If `get_entity_details` or `screen_group` raises when run again, the previous result and the previous risk stay in the session |
+| M | `risk_score` is only required by the system prompt: enforce it in code before the final report |
+| M | Reading rules for triggers, warnings and `not_computable` not seen on a live run (only a Low case): add eval cases (milestone 10) |
+| L | Warnings are free text: use `{code, message}` if the UI or evals need to filter them |
 | L | No PEP or beneficial owner criterion (GLEIF gives no natural persons) |
 
 ## Repo

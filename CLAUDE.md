@@ -101,6 +101,7 @@ Toutes les données d'entraînement sont **fictives ou publiques**. Aucune donn�
 kyc-agent/
 ├── main.py              # point d'entrée CLI
 ├── agent.py             # boucle d'agent
+├── tool_execution.py    # exécution d'un outil : résultat rangé en session, confirmation, délégation (jalon 8)
 ├── events.py            # types d'événements (tool_call, tool_result, needs_confirmation, report, error)
 ├── session.py           # état d'une enquête : messages, confirmed_lei, file d'attente HITL
 ├── config.py            # modèle, max_turns, chemins

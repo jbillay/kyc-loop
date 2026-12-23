@@ -130,3 +130,18 @@ class AgentResult:
 class SessionMessage:
     message: str | None
     error: bool = False
+
+@dataclass
+class RiskFactor:
+    name: str
+    score: int
+    weight: int
+
+@dataclass
+class RiskAssessment:
+    level: str
+    score: float | None
+    factors: list[RiskFactor]
+    triggers: list[str]
+    warnings: list[str]
+    missing: list[str]

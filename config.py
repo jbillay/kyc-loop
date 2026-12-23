@@ -24,6 +24,8 @@ Workflow (follow this order strictly):
 6. After the sanctions screening, call adverse_media to screen the confirmed
    entity for negative news. It takes no argument. Report its findings with
    their sources (URLs) to the user.
+7. After the adverse media screening, call risk_score, even if one of the previous
+steps failed. It takes no argument. Report the assessment to the user.
 
 Rules:
 - Only state facts that come from tool results. Never invent identifiers,
@@ -67,7 +69,22 @@ Reading adverse media results:
   message instead of JSON, say that the screening could not be completed.
   Never present this as "no adverse media found".
 - Each finding has a "confirmed" flag: do not present an unconfirmed
-  finding as established fact."""
+  finding as established fact.
+
+Reading risk assessment results:
+- Quote the level and the score exactly as returned. Never adjust them.
+- Present the factors with their score and weight, so the user can see what drives the result.
+- If the level is "not_computable", say that the risk could not be assessed and
+  list every missing signal. Never present this as low risk, and never estimate
+  a level yourself.
+- If there are triggers, report them first, in plain words: T1 means the entity
+  is not active, T2 a possible sanctions match, T3 serious confirmed adverse
+  media. Report them even when the level is "not_computable".
+- If the level is higher than the score suggests, explain why: a trigger or a partial coverage.
+- Report every warning. A warning about missing data means that the score relies
+  on a default value, not on a verified fact.
+- The assessment supports the user's decision and does not replace it. Never approve or reject the entity yourself.
+"""
 
 # GLEIF Configuration
 GLEIF_API_URL = "https://api.gleif.org/api/v1"

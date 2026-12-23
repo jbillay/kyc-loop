@@ -7,7 +7,6 @@ import config
 def node(lei, name):
     return EntityNode(lei, name, None, None, None, None, None, None, None)
 
-
 def test_names_to_screen_covers_entity_parents_and_children():
     details = EntityDetails(
         lei="L1", legal_name="Alpha",

@@ -1,6 +1,8 @@
 from datetime import date
-from models import EntityDetails, EntityNode, ParentLink, ReportingException, ChildrenLinks
-from tools.risk_score import age_score, complexity_score, country_risk_score, media_score, legal_form_score, parent_opacity_score, group_size_score, risk_triggers, weighted_score, risk_level, final_level
+from models import EntityDetails, EntityNode, ParentLink, ReportingException, ChildrenLinks, RiskAssessment, RiskFactor
+from session import Session
+from tests.helpers import make_complete_session, make_details, make_details_with_countries, make_entity, make_exception, make_finding, make_report
+from tools.risk_score import age_score, complexity_score, compute_risk, country_risk_score, entity_country_score, media_score, legal_form_score, parent_opacity_score, group_size_score, risk_score, risk_triggers, weighted_score, risk_level, final_level, missing_signals, load_risk_tables
 import pytest
 
 @pytest.mark.parametrize("creation_date, score", [
@@ -42,16 +44,20 @@ country_risk_test_table = {
     "scores": {"black": 100, "grey": 70, "other": 0, "unknown": 50}
 }
 
-@pytest.mark.parametrize("country, expected_score", [
-    ("FR", 0),
-    ("ao", 70),
-    ("BO", 70),
-    ("KP", 100),
+@pytest.mark.parametrize("country, expected_score, warning_message", [
+    ("FR", 0, None),
+    ("ao", 70, "grey list"),
+    ("BO", 70, "grey list"),
+    ("KP", 100, "black list"),
 ])
-def test_contry_risk_score(country, expected_score):
+def test_contry_risk_score(country, expected_score, warning_message):
     (score, warning) = country_risk_score(country, country_risk_test_table)
     assert score == expected_score
-    assert warning is None
+    if warning_message:
+        assert warning_message in warning
+        assert country.upper() in warning
+    else:
+        assert warning is None
 
 @pytest.mark.parametrize("country, expected_score", [
     ("", 50),
@@ -64,7 +70,10 @@ def test_contry_risk_score_empty_country(country, expected_score):
 
 def test_country_risk_score_uses_table_scores():
     table = {**country_risk_test_table, "scores": {"black": 90, "grey": 40, "other": 5, "unknown": 55}}
-    assert country_risk_score("KP", table) == (90, None)
+    (score, warning) = country_risk_score("KP", table)
+    assert score == 90
+    assert "black list" in warning
+    assert "KP" in warning
 
 media_risk_table = {
   "source": "docs/risk_model.md, adverse media matrix",
@@ -76,12 +85,6 @@ media_risk_table = {
   "no_findings": 0,
   "unknown_severity": "medium"
 }
-
-def make_finding(severity, confirmed, outcome):
-    return {"severity": severity, "confirmed": confirmed, "outcome": outcome}
-
-def make_report(*findings, status="completed"):
-    return {"status": status, "findings": list(findings)}
 
 @pytest.mark.parametrize("findings, expected", [
     ([make_finding("high", True, "convicted")], 100),
@@ -151,15 +154,6 @@ legal_complexity_risk_test_table = {
     }
 }
 
-def make_exception(reason):
-    return ReportingException(category="DIRECT_ACCOUNTING_CONSOLIDATION_PARENT", reason=reason,
-                              reference=None, valid_from=None, valid_to=None)
-
-def make_entity():
-    return EntityNode(lei="TEST0000000000000001", legal_name="Parent Ltd", country="GB", city="London",
-                  status="ACTIVE", lei_status="ISSUED", legal_form_id=None,
-                  direct_parent_lei=None, parent_exception=None)
-
 def test_parent_opacity_known_parent():
     node = make_entity()
     link = ParentLink(node=node, exception=None)
@@ -220,14 +214,6 @@ def test_group_size_complexity_table_scores():
     assert group_size_score(ChildrenLinks(nodes=[node], direct_children_total=10, truncated=False, failed_lookups=False), table)[0] == 5
     assert group_size_score(ChildrenLinks(nodes=[node], direct_children_total=100, truncated=False, failed_lookups=False), table)[0] == 30
     assert group_size_score(ChildrenLinks(direct_children_total=3, failed_lookups=True), table)[0] == 45
-
-def make_details(direct, ultimate, children):
-    return EntityDetails(
-        lei="TEST0000000000000002", legal_name="Test Ltd",
-        direct_parent=direct, ultimate_parent=ultimate, children=children,
-        status=None, lei_status=None,
-        legal_address=None, headquarters_address=None, identity=None,
-    )
 
 def test_complexity_score_takes_the_max():
     details = make_details(
@@ -309,7 +295,30 @@ def test_risk_level_normal_path(score, risk_level_value):
     ("INACTIVE", "possible_match", make_report(make_finding("high", True, "ongoing")), ["T1", "T2", "T3"]),
 ])
 def test_risk_triggers(entity_status, sanctions, media_report, expected):
-    assert risk_triggers(entity_status, sanctions, media_report) == expected
+    session = make_complete_session()
+    session.entity_details.status = entity_status
+    session.screening.global_status = sanctions
+    session.media_report = media_report
+    assert risk_triggers(session) == expected
+
+def test_risk_triggers_keeps_t2_when_media_is_missing():
+    session = make_complete_session()
+    session.entity_details.status = "ACTIVE"
+    session.screening.global_status = "possible_match"
+    session.media_report = None
+    assert risk_triggers(session) == ["T2"]
+
+def test_risk_triggers_keeps_t2_when_media_failed():
+    session = make_complete_session()
+    session.entity_details.status = "ACTIVE"
+    session.screening.global_status = "possible_match"
+    session.media_report = {"status": "failed"}
+    assert risk_triggers(session) == ["T2"]
+
+def test_risk_triggers_without_entity_details():
+    session = make_complete_session()
+    session.entity_details = None
+    assert risk_triggers(session) == []
 
 @pytest.mark.parametrize("level, triggers, sanctions, media, expected_level, has_warning", [
     ("Low", [], "clear", "completed", "Low", False),
@@ -328,3 +337,111 @@ def test_final_level(level, triggers, sanctions, media, expected_level, has_warn
         assert "Warning" in warning
     else:
         assert warning is None
+
+
+def test_missing_signals_failed_screening():
+    session = make_complete_session()
+    session.screening.global_status = "failed"
+    assert missing_signals(session) == ["sanctions"]
+
+def test_missing_signals_no_screening():
+    session = make_complete_session()
+    session.screening = None
+    assert missing_signals(session) == ["sanctions"]
+
+def test_missing_signals_nothing_missing():
+    session = make_complete_session()
+    assert missing_signals(session) == []
+
+def test_missing_signals_no_entity_details():
+    session = make_complete_session()
+    session.entity_details = None
+    assert missing_signals(session) == ["entity_details"]
+
+def test_missing_signals_no_media_report():
+    session = make_complete_session()
+    session.media_report = None
+    assert missing_signals(session) == ["adverse_media"]
+
+def test_missing_signals_failed_media_report():
+    session = make_complete_session()
+    session.media_report['status'] = "failed"
+    assert missing_signals(session) == ["adverse_media"]
+
+def test_missing_signals_session_empty():
+    session = Session()
+    assert missing_signals(session) == ["adverse_media",  "sanctions", "entity_details"]
+
+def test_load_risk_files():
+    lists = load_risk_tables()
+    assert lists["country"]
+    assert lists["media"]
+    assert lists["legal_form"]
+    assert lists["complexity"]
+    assert lists["risk_weights"]
+
+def test_load_risk_files_sum_weights():
+    lists = load_risk_tables()
+    assert sum(lists["risk_weights"]["weights"].values()) == 100
+
+@pytest.mark.parametrize("legal, headquarters, expected_score, expected_warnings", [
+    ("FR", "FR", 0, 0),
+    ("FR", "KP", 100, 1),
+    ("KP", "FR", 100, 1),
+    (None, "FR", 50, 1),
+    (None, None, 50, 2),
+    ("BO", "KP", 100, 2),
+    ("KP", "BO", 100, 2),
+    ("FR", "BO", 70, 1),
+    ("KP", "KP", 100, 2)
+])
+def test_entity_country_score(legal, headquarters, expected_score, expected_warnings):
+    details = make_details_with_countries(legal, headquarters)
+    (score, warnings) = entity_country_score(details, country_risk_test_table)
+    assert score == expected_score
+    assert len(warnings) == expected_warnings
+    assert all("Warning" in warning for warning in warnings)
+
+def test_compute_risk_not_computable_keeps_triggers():
+    session = make_complete_session()
+    session.entity_details.status = "ACTIVE"
+    session.screening.global_status = "possible_match"
+    session.media_report = None
+    result = compute_risk(session, load_risk_tables(), date(2026, 12, 16))
+    assert result.level == "not_computable"
+    assert result.score is None
+    assert result.factors == []
+    assert result.triggers == ["T2"]
+    assert result.missing == ["adverse_media"]
+
+def test_compute_risk_complete_session():
+    session = make_complete_session()
+    session.entity_details.status = "ACTIVE"
+    result = compute_risk(session, load_risk_tables(), date(2026, 12, 16))
+    assert result.missing == []
+    assert result.triggers == []
+    assert result.score is not None
+    assert len(result.warnings) == 3
+    assert len(result.factors) == 5
+    assert result.factors[0] == RiskFactor(name="country", score=50, weight=35)
+
+@pytest.mark.parametrize("sanctions, media_status, expected_level", [
+    ("clear", "completed", "Low"),
+    ("possible_match", "completed", "High"),
+    ("partial", "completed", "Medium"),
+    ("possible_match", "partial", "High"),
+])
+def test_compute_risk_level(sanctions, media_status, expected_level):
+    session = make_complete_session()
+    session.entity_details.status = "ACTIVE"
+    session.screening.global_status = sanctions
+    session.media_report = make_report(status=media_status)
+    result = compute_risk(session, load_risk_tables(), date(2026, 12, 16))
+    assert result.level == expected_level
+
+def test_risk_score_tool_returns_an_assessment():
+    session = make_complete_session()
+    session.entity_details.status = "ACTIVE"
+    result = risk_score(session)
+    assert isinstance(result, RiskAssessment)
+    assert result.level == "Low"

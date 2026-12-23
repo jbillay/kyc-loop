@@ -4,12 +4,16 @@ Defined with the project owner on 2026-12-15. The score is computed by determini
 
 ## 1. Order of evaluation
 
-1. **Mandatory signals**: sanctions (`screen_group`) and adverse media. If one has status `failed`, the result is `not_computable` with the list of missing signals. No level is invented.
+1. **Mandatory signals**: the GLEIF record (`get_entity_details`), sanctions (`screen_group`) and adverse media. If one is absent, or if sanctions or adverse media have status `failed`, the result is `not_computable` with the list of missing signals. No level is invented and no score is given.
 2. **Weighted score** (0 to 100) and the matching level.
 3. **Triggers**: any trigger forces the level to High.
 4. **Partial coverage**: if a source has status `partial`, the level goes up by one (capped at High) and a warning is added.
 
-The result always carries a justification: score per criterion, triggers hit, warnings.
+The result always carries a justification: score per criterion, triggers hit, warnings (identical messages are listed once).
+
+Triggers are evaluated even when the result is `not_computable`, each one only if its own source is available: a possible sanctions match stays visible when the adverse media search failed (decided on 2026-12-23). An absent GLEIF record is a missing signal, not T1; a record without a status is T1.
+
+An assessment is only valid for the results it was computed from: a new GLEIF record, a new screening, a new adverse media run or a change of entity clears it.
 
 ## 2. Triggers (force High)
 
@@ -40,7 +44,7 @@ Source: https://www.fatf-gafi.org/en/countries/black-and-grey-lists.html
 | Call for action ("black"): KP, IR, MM | 100 | yes |
 | Increased monitoring ("grey"): AO, BO, BA, CM, HT, IQ, KE, KW, LA, LB, NP, PG, SS, SY, VE, VN, VG, YE | 70 | yes |
 | Country absent from the FATF lists | 0 | no |
-| Missing or invalid country code | 50 | yes |
+| Missing address, missing or invalid country code | 50 | yes |
 
 ### Adverse media
 
@@ -50,7 +54,7 @@ Source: https://www.fatf-gafi.org/en/countries/black-and-grey-lists.html
 | medium | 60 | 30 |
 | low | 25 | 10 |
 
-No finding with status `completed`: 0. Defensive reading of the sub-agent answer (written by a model): missing or unknown severity counts as `medium` with a warning, missing `confirmed` as unconfirmed, missing `outcome` as not acquitted.
+An empty list of findings: 0. A `completed` or `partial` report without a list of findings is rejected (it does not count as 0), so the signal is missing. Defensive reading of the sub-agent answer (written by a model): missing or unknown severity counts as `medium` with a warning, missing `confirmed` as unconfirmed, missing `outcome` as not acquitted.
 
 ### Legal form (entity category)
 
@@ -99,4 +103,6 @@ Group size: `direct_children_total` up to 25 gives 0, above 25 gives 60 (thresho
 - Country risk uses the FATF lists only: offshore and tax centres are not covered unless listed.
 - Legal form uses the entity category, not the ISO 20275 code: trusts and foundations hide inside `GENERAL`.
 - Entity categories and parent exception reasons were checked on the GLEIF API on 2026-12-17; the notes of five exception reasons come from the meaning of the codes, not from a GLEIF risk definition.
+- Unknown data has a moderate effect: an entity with unknown country, legal form and creation date, and nothing else, scores 30 (Low, with warnings). A minimum level is still to be decided.
+- The ownership notes trust the GLEIF declaration: a subsidiary that declares `NON_CONSOLIDATING` gets 20 without a warning, even if its name points to a known group.
 - GLEIF gives no natural persons: no PEP or beneficial owner criterion.

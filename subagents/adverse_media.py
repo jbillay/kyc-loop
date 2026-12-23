@@ -66,6 +66,8 @@ def build_user_message(parent: Session) -> SessionMessage:
         return SessionMessage(message=message)
 
 def run_adverse_media(parent: Session, client, emit) -> AgentResult:
+    parent.media_report = None
+    parent.risk = None
     try:
         agent_prompt = load_skill("adverse_media")
         agent_session_message = build_user_message(parent)
@@ -81,9 +83,11 @@ def run_adverse_media(parent: Session, client, emit) -> AgentResult:
     checked = validate_report(result.content)
     if checked.error:
         return checked
-    unknown = find_unknown_urls(json.loads(checked.content), found_urls)
+    report = json.loads(checked.content)
+    unknown = find_unknown_urls(report, found_urls)
     if unknown:
         return AgentResult(content=None, error=f"Unknown URLs cited: {unknown}")
+    parent.media_report = report
     return checked
 
 def validate_report(content: str) -> AgentResult:
@@ -94,6 +98,8 @@ def validate_report(content: str) -> AgentResult:
         return AgentResult(content=None, error=str(e))
     if isinstance(data, dict):
         if data.get("status") in ["completed", "partial", "failed"]:
+            if data["status"] != "failed" and not isinstance(data.get("findings"), list):
+                return AgentResult(content=None, error="Findings are missing")
             return AgentResult(content=text)
         else:
             return AgentResult(content=None, error="Unknowed status")

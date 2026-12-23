@@ -28,3 +28,9 @@ def test_confirmed_lei_tools_accept_a_lei_argument():
     for tool_name in TOOL_WITH_CONFIRMED_LEI:
         parameters = inspect.signature(TOOL_FUNCTIONS[tool_name]).parameters
         assert "lei" in parameters, tool_name
+
+def test_risk_score_is_registered_without_parameters():
+    assert "risk_score" in TOOL_FUNCTIONS
+    schema = schema_of("risk_score")
+    assert schema is not None
+    assert schema["function"]["parameters"]["properties"] == {}

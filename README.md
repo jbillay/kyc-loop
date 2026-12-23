@@ -37,7 +37,7 @@ python -m pytest
 
 ## Progress
 
-Last updated: 2026-12-18
+Last updated: 2026-12-23
 
 | # | Milestone | Done when | Status |
 |---|-----------|-----------|--------|
@@ -66,7 +66,10 @@ Last updated: 2026-12-18
 - [x] Live run: the whole group is screened and reported
 - [x] Risk model defined with the project owner ([document](docs/risk_model.md)): triggers force High, weighted score, missing mandatory signal gives `not_computable`
 - [x] Risk calculation (`tools/risk_score.py`): one pure function per criterion, weighted score, level, triggers, partial and failed sources; tables and weights in `data/*.json` (tested)
-- [ ] `risk_score` agent tool: assembly reading its inputs from the session, justification, schema and registration
+- [x] `risk_score` agent tool: `compute_risk` assembles level, score, factors, triggers, warnings and missing signals; inputs read from the session, never from model arguments nor written to the trace; triggers stay visible when the result is `not_computable` (tested)
+- [x] Tool results kept in the session (`tool_execution.py`), an outdated risk assessment is cleared when a source or the entity changes (tested)
+- [x] An adverse media report without a list of findings is rejected (tested)
+- [x] Live run on a public case: the four investigation tools called in order, level and score quoted exactly
 - [ ] `memory_store`
 - [x] `web_search` function (Tavily): failures give a `failed` status, never an empty success (tested)
 - [x] `adverse_media` skill and `load_skill` (`skill_loader.py`): a skill without a valid header is rejected (tested)
@@ -124,7 +127,7 @@ Last updated: 2026-12-18
 
 ### Tests
 
-187 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces, sanctions lookup and group screening, web search, skill loading, sub-agent context, report and URL validation, delegation, agent specs, per-agent tracing, risk criteria, weighted score, triggers and source coverage.
+227 tests passing (`python -m pytest`): GLEIF client, search, details and hierarchy, agent guard-rail and LEI injection, tool registry, LLM failure and retry, traces, sanctions lookup and group screening, web search, skill loading, sub-agent context, report and URL validation, delegation, agent specs, per-agent tracing, risk criteria, weighted score, triggers and source coverage, risk assessment and its tool, session state.
 
 Deferred items are tracked in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
 
@@ -134,7 +137,8 @@ Newest first. Every commit adds a line here.
 
 | Date | Commit | Summary |
 |------|--------|---------|
-| 2026-12-18 | this commit | Milestone 8: risk calculation as pure tested functions (criteria, weighted score, triggers, `partial` / `failed` sources), risk tables and weights in `data/`, GLEIF categories and exception reasons verified in `docs/risk_model.md` |
+| 2026-12-23 | this commit | Milestone 8: `risk_score` agent tool (`compute_risk`, schema, system prompt step and reading rules), investigation results stored in the session, `tool_execution.py` extracted from `agent.py`, stricter adverse media validation, first full run with a risk assessment |
+| 2026-12-18 | `ce3bbad` | Milestone 8: risk calculation as pure tested functions (criteria, weighted score, triggers, `partial` / `failed` sources), risk tables and weights in `data/`, GLEIF categories and exception reasons verified in `docs/risk_model.md` |
 | 2026-12-15 | `09ea85a` | Milestone 8: risk model defined (`docs/risk_model.md`: triggers, weighted score, FATF country table, `not_computable`), file naming rule and risk model reference in `CLAUDE.md` |
 | 2026-12-15 | `15dacf1` | Milestone 8: URL check on the sub-agent answer, delegation tool in the agent loop (`AgentSpec.delegates`), `agent_specs.py` with the main agent spec, system prompt for adverse media, per-agent tracing (no double write, `agent` field on trace lines), first full run with a sub-agent |
 | 2026-12-14 | `12632c5` | Milestone 8: first sub-agent (`adverse_media`) with isolated context and code validation of its JSON report |
